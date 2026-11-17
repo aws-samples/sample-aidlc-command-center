@@ -55,7 +55,7 @@ export function learningRow(record: RepositoryRecord, entry: CommittedLearning, 
   };
 }
 
-export function portfolioLearnings(records: RepositoryRecord[], groups: LearningInitiative[], filters: LearningFilters = {}) {
+export function portfolioLearnings(records: RepositoryRecord[], groups: LearningInitiative[], filters: LearningFilters = {}, paginate = true) {
   const selectedGroup = filters.initiative ? groups.find(group => group.id === filters.initiative) : null;
   if (filters.initiative && !selectedGroup) fail("not_found", "Initiative not found.", 404);
   const spaces = records.flatMap(record => record.audit?.spaces ?? []);
@@ -100,7 +100,7 @@ export function portfolioLearnings(records: RepositoryRecord[], groups: Learning
   const limit = 50, pages = Math.max(1, Math.ceil(filtered.length / limit));
   const page = Math.min(pages, Math.max(1, Math.trunc(Number(filters.page)) || 1));
   return {
-    entries: filtered.slice((page - 1) * limit, page * limit), total: filtered.length, page, pages, limit,
+    entries: paginate ? filtered.slice((page - 1) * limit, page * limit) : filtered, total: filtered.length, page, pages, limit,
     heatmap: matrix,
     selection: filters.cellWorkspace || filters.cellStage ? {
       workspace: cellWorkspace ?? null,

@@ -46,6 +46,13 @@ test("the repository API connects, synchronizes, exposes evidence, and enforces 
   const csv = await (await call("/api/leadership/export.csv", "reader-token")).text();
   expect(csv).toContain("status_as_recorded"); expect(csv).toContain("Checkout"); expect(csv).toContain(sha);
   expect(await (await call("/api/leadership/export.csv", "other-token")).text()).toBe("");
+  expect((await call("/api/leadership/learnings/export?format=json", "wrong-token")).status).toBe(401);
+  const learningsExport = await call("/api/leadership/learnings/export?format=json", "reader-token");
+  expect(learningsExport.status).toBe(200);
+  expect(learningsExport.headers.get("Content-Disposition")).toContain("attachment;");
+  const hiddenLearnings = await (await call("/api/leadership/learnings/export?format=json", "other-token")).json() as any;
+  expect(hiddenLearnings.entries).toEqual([]);
+  expect(hiddenLearnings.repositories).toEqual([]);
   const pause = await call("/api/repositories/" + repository.id, "admin-token", { method: "PATCH", body: JSON.stringify({ enabled: false }) });
   expect((await pause.json() as any).enabled).toBe(false);
 }, 30_000);
