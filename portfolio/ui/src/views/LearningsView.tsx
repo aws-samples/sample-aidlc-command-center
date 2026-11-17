@@ -100,7 +100,8 @@
 //   * The file panel's one-tick "Loading source…" text is gone: the panel opens
 //     in its own loading state, which the string version reached a tick later.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { api } from "../api";
+import { api, exportResponse } from "../api";
+import { LearningsExportControl } from "../../../../engineering/ui/src/components/LearningsExport";
 import { Empty, PageHeading } from "../chrome/Primitives";
 import type { ModalRequest } from "../chrome/Modal";
 import { num, wordsOrBlank } from "../format";
@@ -610,7 +611,15 @@ export function LearningsView(props: LearningsViewProps): ReactNode {
 
   return (
     <>
-      <PageHeading title="Learnings" description="Saved rules, practices, and agent notes across your portfolio." />
+      <PageHeading title="Learnings" description="Saved rules, practices, and agent notes across your portfolio."
+        actions={<LearningsExportControl request={exportResponse} scopes={[
+          { id: "all", label: "All connected workspaces",
+            description: "All intents and shared memory you can access, from the latest collected commits.",
+            url: "/api/leadership/learnings/export" },
+          { id: "filtered", label: "Current filters · all pages",
+            description: "Includes workspace, initiative, search, category, and heatmap selections across every results page.",
+            url: "/api/leadership/learnings/export?" + new URLSearchParams(state(params)).toString() },
+        ]} />} />
       <div className="learning-scope"><span>{num(s.workspaces)} workspaces · {num(s.filesRead)} committed memory files</span></div>
       <LearningFilters data={data} params={params} navigate={navigate} key={query} />
       <CollectionNotes data={data} />

@@ -14,6 +14,8 @@ import { loadCatalog } from "./parse/stage-graph";
 import { contain } from "./paths";
 import { buildHealth, healthOptsOf, issuesLens } from "./health";
 import { artifactLens, artifactsLens, decisionsLens, learningsLens, lensCtx, reviewsLens, tokensLens } from "./lenses";
+import { exportWorkspaceLearnings } from "./learnings-export";
+import { learningsDownload } from "../../shared/learnings-export";
 
 export interface ServerCtx {
   token: string; config: Config; configPath?: string; uiDir: string; now: () => Date;
@@ -162,6 +164,13 @@ export async function handle(req: Request, ctx: ServerCtx): Promise<Response> {
       catch (e) { if (e instanceof FolderError) return text(e.status, e.message); throw e; }
     }
     if (path === "/api/home") return json(await buildHome(ctx.found, ctx.now(), healthOptsOf(ctx)));
+    if (path === "/api/learnings/export") {
+      const found = ctx.found.find(f => f.path === url.searchParams.get("ws") && f.exists);
+      if (!found) return text(404, "Unknown workspace");
+      const format = url.searchParams.get("format") ?? "markdown";
+      if (format !== "markdown" && format !== "json") return text(400, "Choose Markdown or JSON.");
+      return withSecurity(learningsDownload(await exportWorkspaceLearnings(found.path, ctx.now()), format), true);
+    }
     if (path === "/api/health") return json(await buildHealth(ctx.found, ctx.now(), healthOptsOf(ctx)));
     if (path === "/api/stream") return withSecurity(ctx.hub.stream(req), true);
     if (path === "/api/file") {

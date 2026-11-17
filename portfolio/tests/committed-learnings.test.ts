@@ -214,3 +214,53 @@ test("existing same-head repositories recollect memory after the reader version 
   expect(f.service.store.get(f.id).audit!.version).toBe(AUDIT_READER_VERSION);
   expect(f.service.store.learnings(LOCAL_ADMIN).summary.rules).toBe(1);
 });
+
+test("learnings export spans all pages and intents, keeps shared memory once, and restores long text", async () => {
+  const long = "A recorded tradeoff with complete context. ".repeat(600).trim();
+  const f = await setup({
+    [notes]: "## Tradeoffs\n" + Array.from({ length: 65 }, (_, index) => `- Entry ${index}`).join("\n") + "\n- " + long,
+    [`${root}/intents/${b}/inception/design/memory.md`]: "## Open questions\n- Another intent's question.\n- api_key=private-export-value\n",
+  });
+  expect(f.service.store.learnings(LOCAL_ADMIN).entries).toHaveLength(50);
+  const response = (await f.get("/api/leadership/learnings/export?format=json&page=2"))!;
+  expect(response.headers.get("Content-Disposition")).toContain(".json");
+  const data = await response.json() as any;
+  expect(data.entries).toHaveLength(72);
+  expect(data.entries.filter((entry: any) => entry.category === "rule")).toHaveLength(1);
+  expect(data.entries.filter((entry: any) => entry.intent === null)).toHaveLength(4);
+  expect(data.entries.find((entry: any) => entry.text === long).shortened).toBe(false);
+  expect(data.entries.every((entry: any) => entry.source.commit === f.first)).toBe(true);
+  expect(data.entries.some((entry: any) => entry.intent?.name === "Refunds")).toBe(true);
+  expect(data.entries.some((entry: any) => entry.redacted)).toBe(true);
+  expect(JSON.stringify(data)).not.toContain("private-export-value");
+  const markdown = await (await f.get("/api/leadership/learnings/export"))!.text();
+  expect(markdown).toContain(long); expect(markdown).toContain(f.first);
+  expect(markdown.match(/Keep a retry's idempotency key stable/g)).toHaveLength(1);
+}, 30_000);
+
+test("export filters are applied across all pages after repository access checks", async () => {
+  const f = await setup({ [notes]: "## Tradeoffs\n" + Array.from({ length: 60 }, (_, i) => `- Match ${i}`).join("\n") });
+  const filtered = await (await f.get("/api/leadership/learnings/export?format=json&category=tradeoff&q=Match&page=99"))!.json() as any;
+  expect(filtered.entries).toHaveLength(60);
+  expect(filtered.filters).toMatchObject({ category: "tradeoff", q: "match" });
+  expect(filtered.filters.page).toBeUndefined();
+  const denied: Principal = { name: "Other", role: "viewer", projects: ["denied"] };
+  const empty = await (await f.get("/api/leadership/learnings/export?format=json", denied))!.json() as any;
+  expect(empty.entries).toEqual([]); expect(empty.repositories).toEqual([]); expect(empty.issues).toEqual([]);
+  expect(JSON.stringify(empty)).not.toContain("Commerce");
+  const workspace = f.service.store.learnings(LOCAL_ADMIN).workspaces[0].id;
+  await expect(f.get(`/api/leadership/learnings/export?workspace=${workspace}`, denied)).rejects.toThrow("Workspace not found");
+  await expect(f.get("/api/leadership/learnings/export?format=html")).rejects.toThrow("Choose Markdown or JSON");
+}, 30_000);
+
+test("an unavailable long source stays marked shortened, and paused collections carry a warning", async () => {
+  const f = await setup({ [notes]: "## Tradeoffs\n- " + "Long record ".repeat(1600) });
+  const record = f.service.store.get(f.id), audit = record.audit!;
+  audit.learnings!.entries.find(entry => entry.shortened)!.source.commit = "0".repeat(40);
+  f.service.store.publish(f.id, audit, {});
+  f.service.store.updateSettings(f.id, { enabled: false });
+  const data = await (await f.get("/api/leadership/learnings/export?format=json"))!.json() as any;
+  expect(data.entries.find((entry: any) => entry.shortened).text.length).toBe(16_000);
+  expect(data.issues.some((issue: any) => issue.message.includes("shortened"))).toBe(true);
+  expect(data.issues.some((issue: any) => issue.message.includes("paused"))).toBe(true);
+}, 30_000);

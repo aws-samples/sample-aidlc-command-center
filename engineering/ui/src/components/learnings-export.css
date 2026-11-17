@@ -1,0 +1,15 @@
+/* Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ * SPDX-License-Identifier: MIT-0 */
+.learnings-export-control{position:relative;flex:none;font-size:.9rem}
+.learnings-export-control>summary{cursor:pointer;border:1px solid var(--line,var(--border,#adb5bd));border-radius:7px;padding:7px 12px;list-style:revert}
+.learnings-export-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:15;width:300px;max-width:calc(100vw - 48px);box-sizing:border-box;padding:16px;border:1px solid var(--line,var(--border,#adb5bd));border-radius:10px;background:var(--surf,var(--surface,#fff));color:var(--fg,var(--text,#17212b));box-shadow:0 8px 28px #0003;display:flex;flex-direction:column;gap:8px}
+.learnings-export-panel label{font-weight:600}
+.learnings-export-panel select{width:100%;box-sizing:border-box;font:inherit;padding:7px;border:1px solid var(--line,var(--border,#adb5bd));border-radius:6px;color:inherit;background:inherit}
+.learnings-export-panel p{margin:0 0 6px;font-size:.85rem;line-height:1.45}
+.learnings-export-panel button{font:inherit;padding:8px 12px;border:1px solid var(--line,var(--border,#adb5bd));border-radius:6px;cursor:pointer;color:inherit;background:var(--surf2,var(--surface-2,#f2f4f7))}
+.learnings-export-panel :disabled{opacity:.65;cursor:wait}
+.learnings-export-panel [role=alert]{color:var(--bad,#b42318)}
+.learnings-export-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.learnings-export-title button{padding:0 6px;border:0;background:none;font-size:1.25rem}
+.engineering-learnings-export{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+@media(max-width:600px){.learnings-export-panel{position:fixed;left:16px;right:16px;top:120px;width:auto;max-width:none;max-height:calc(100dvh - 140px);overflow:auto;z-index:30}}

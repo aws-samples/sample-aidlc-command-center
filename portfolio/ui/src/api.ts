@@ -64,6 +64,12 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
 export const post = <T = any>(path: string, body: unknown = {}): Promise<T> =>
   api<T>(path, { method: "POST", body: JSON.stringify(body) });
 
+export async function exportResponse(path: string, signal: AbortSignal): Promise<Response> {
+  const response = await fetch(path, { signal });
+  if (response.status === 401) onUnauthorized();
+  return response;
+}
+
 /** Human-readable publication label, previously written straight into #publication. */
 export function publicationLabel(p: Publication | undefined, fmtDate: (v: unknown) => string): string {
   if (!p) return "Audit portfolio";

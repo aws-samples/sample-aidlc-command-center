@@ -19,6 +19,7 @@ export async function post<T>(path: string): Promise<T> {
 }
 export const streamUrl = () => `/api/stream?t=${encodeURIComponent(token)}`;
 export const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
+export const exportResponse = (path: string, signal: AbortSignal) => fetch(path, { signal, headers: { "x-cc-token": token } });
 
 /** Mirrors server/config.ts `Config` (the server validates every PUT). */
 export interface Config { version: 1; roots: string[]; pins: string[]; hidden: string[]; repos: string[]; theme: "light" | "dark" | "auto"; settings?: { scanTranscripts: boolean } }
