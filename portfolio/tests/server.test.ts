@@ -1,6 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: MIT-0
 import { afterEach, describe, expect, test } from "bun:test";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startServer } from "../src/server.ts";
 import { basic, fixture, temp } from "./helpers.ts";
@@ -13,7 +14,9 @@ function setup(auth = false) {
   const users = [{ id: "reader", name: "Project reader", role: "viewer", projects: ["p1"], tokenSha256: hash("test-reader-secret") },
     { id: "admin", name: "Admin", role: "admin", projects: ["*"], tokenSha256: hash("test-admin-secret") }];
   if (auth) atomicWrite(authFile, JSON.stringify({ users }));
-  const app = startServer({ data, port: 0, background: false, ...(auth ? { authFile } : {}) }); apps.push(app);
+  // A fixture page shell, so the test does not depend on a vite build of ui/dist.
+  const uiDir = temp(); writeFileSync(join(uiDir, "index.html"), "<!doctype html><title>AIDLC</title>");
+  const app = startServer({ data, port: 0, background: false, uiDir, ...(auth ? { authFile } : {}) }); apps.push(app);
   app.store.ingest(fixture(basic, "visible", "p1")); app.store.ingest(fixture(basic, "hidden", "p2"));
   const url = app.server.url.toString();
   return { ...app, url, authFile, users };
