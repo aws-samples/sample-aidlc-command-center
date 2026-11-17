@@ -291,16 +291,22 @@ function LearningSelect({ name, label, all, options, selected }: {
 
 /**
  * Was filters(data, params). The fields are uncontrolled, as the string
- * version's were: the form reads them through FormData on submit. The caller
- * keys this on the carried params so the URL stays the source of truth for
- * them, which rebuilding the string did for free.
+ * version's were: the form reads them through FormData on submit. Dropdowns
+ * submit immediately; search text submits with Apply or Enter. The caller keys
+ * this on the carried params so the URL stays the source of truth.
  */
-function LearningFilters({ data, params, navigate }: {
+function LearningFilters({ data, params, navigate, onDraftChange }: {
   data: LearningsData; params: URLSearchParams; navigate: LearningsViewProps["navigate"];
+  onDraftChange?: (fields: Record<string, string>) => void;
 }) {
   const options = params.get("view") === "learning-options";
   return (
     <form id="learning-filters" className="filterbar learning-filters"
+      onChange={event => {
+        if (event.target instanceof HTMLSelectElement) event.currentTarget.requestSubmit();
+        else onDraftChange?.(Object.fromEntries([...new FormData(event.currentTarget)]
+          .map(([key, value]) => [key, String(value)])));
+      }}
       onSubmit={event => {
         event.preventDefault();
         const fields = Object.fromEntries([...new FormData(event.currentTarget)]
@@ -310,7 +316,7 @@ function LearningFilters({ data, params, navigate }: {
           ...(options ? { layout: params.get("layout") || "workspaces" } : {}),
         });
       }}>
-      <div className="field search"><label htmlFor="learning-query">Find a learning or note</label><input id="learning-query" type="search" name="q" defaultValue={params.get("q") ?? ""} placeholder="Search the recorded text…" /></div>
+      <div className="field search"><label htmlFor="learning-query">Find a learning or note</label><input id="learning-query" type="search" name="q" maxLength={200} defaultValue={params.get("q") ?? ""} placeholder="Search the recorded text…" /></div>
       <LearningSelect name="workspace" label="Workspace" all="All workspaces" options={data.workspaces} selected={params.get("workspace") ?? ""} />
       <LearningSelect name="initiative" label="Initiative" all="All initiatives" options={data.initiatives} selected={params.get("initiative") ?? ""} />
       <LearningSelect name="stage" label="Stage" all="All stages" options={data.stages.map(stage => ({ id: stage, name: wordsOrBlank(stage) }))} selected={params.get("stage") ?? ""} />
@@ -604,24 +610,54 @@ const metadataOf = (data: LearningsData): LearningRenderEntry => entry => {
 export function LearningsView(props: LearningsViewProps): ReactNode {
   const { params, navigate } = props;
   const { data, error, query, target, openEvidence, selectEntry, navigateTo } = useLearningsScreen(props);
+  const [draft, setDraft] = useState<{ query: string; fields: Record<string, string> } | null>(null);
+  useEffect(() => { setDraft(null); }, [query]);
+  const pendingSearch = draft?.query === query && (draft.fields.q ?? "") !== (params.get("q") ?? "");
+  const exportParams = pendingSearch ? new URLSearchParams(state(new URLSearchParams(draft.fields))) : params;
+  const filteredValues = state(exportParams);
+  delete filteredValues.page;
 
   if (error) return <Empty title="This view is unavailable" description={error} />;
   if (!data) return <div className="loading">Loading learnings…</div>;
   const s = data.summary;
+  const exportFilterNames: Record<string, string> = {
+    workspace: "Workspace", initiative: "Initiative", space: "Workflow context", q: "Search",
+    stage: "Stage", kind: "Type", category: "Category", cellWorkspace: "Heatmap workspace", cellStage: "Heatmap stage",
+  };
+  const exportFilters = keys.filter(key => key !== "page" && exportParams.get(key)?.trim()).map(key => {
+    const value = exportParams.get(key)!;
+    const name = key === "workspace" || key === "cellWorkspace"
+      ? data.workspaces.find(workspace => workspace.id === value)?.name ?? value
+      : key === "initiative" ? data.initiatives.find(initiative => initiative.id === value)?.name ?? value
+      : key === "category" ? categories[value] ?? wordsOrBlank(value)
+      : key === "stage" || key === "cellStage" || key === "kind" ? wordsOrBlank(value) : value;
+    return `${exportFilterNames[key]}: ${name}`;
+  });
 
   return (
     <>
-      <PageHeading title="Learnings" description="Saved rules, practices, and agent notes across your portfolio."
-        actions={<LearningsExportControl request={exportResponse} scopes={[
+      <PageHeading title="Learnings" description="Saved rules, practices, and agent notes across your portfolio." />
+      <section className="learnings-export-banner" aria-label="Export portfolio learnings">
+        <div>
+          <h3>Reuse learnings across projects</h3>
+          <p>Download learnings across workspaces in one file for your agent or team.</p>
+        </div>
+        <LearningsExportControl request={exportResponse} scopes={[
           { id: "all", label: "All connected workspaces",
-            description: "All intents and shared memory you can access, from the latest collected commits.",
+            description: "Every intent and shared memory you can access, regardless of page filters.",
             url: "/api/leadership/learnings/export" },
-          { id: "filtered", label: "Current filters · all pages",
-            description: "Includes workspace, initiative, search, category, and heatmap selections across every results page.",
-            url: "/api/leadership/learnings/export?" + new URLSearchParams(state(params)).toString() },
-        ]} />} />
+          { id: "filtered", label: "Current filtered results",
+            description: exportFilters.length
+              ? `${exportFilters.join(" · ")}. Includes all results pages.`
+              : "Includes all learnings. Select a page filter to narrow this export.",
+            url: "/api/leadership/learnings/export?" + new URLSearchParams(filteredValues).toString(),
+            downloadLabel: pendingSearch ? "Apply search and download" : undefined,
+            onDownload: pendingSearch ? () => navigate("learnings", filteredValues) : undefined },
+        ]} />
+      </section>
       <div className="learning-scope"><span>{num(s.workspaces)} workspaces · {num(s.filesRead)} committed memory files</span></div>
-      <LearningFilters data={data} params={params} navigate={navigate} key={query} />
+      <LearningFilters data={data} params={params} navigate={navigate} key={query}
+        onDraftChange={fields => setDraft({ query, fields })} />
       <CollectionNotes data={data} />
       <LearningLayoutSummary summary={s} />
       <LearningTabs data={data} params={params} target={target} />

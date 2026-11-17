@@ -9,6 +9,7 @@ import { parseLearningFile } from "../src/committed-learnings.ts";
 import { AUDIT_READER_VERSION } from "../src/committed-audits.ts";
 import { RepositoryService } from "../src/repositories.ts";
 import { repositoryRequest } from "../src/repository-api.ts";
+import { exportPortfolioLearnings } from "../src/learnings-export.ts";
 import { LOCAL_ADMIN, type Principal } from "../src/store.ts";
 import { auditText } from "./helpers.ts";
 import { gitFixture } from "./git-helpers.ts";
@@ -67,6 +68,26 @@ test("Portfolio preserves Engineering's parsed rules and four note categories, w
   ]);
   expect(collected.map(entry => entry.category)).toEqual(["interpretation", "deviation", "tradeoff", "open_question"]);
   for (const entry of collected) expect(memory.split("\n")[entry.line - 1]).toBe("- " + entry.text);
+});
+
+test("full exports preserve continuation paragraphs, nested lists and code with the original source line", () => {
+  const text = "## Tradeoffs\n- First entry.\n  Continued context.\n\n  - Nested detail.\n  ```text\n  ## This is example code\n  - This is not another entry\n  ```\n- Second entry.\nLazy continuation.\n## Open questions\n- Who decides?\n";
+  const full = parseLearningFile(text, "stage", "design", true);
+  expect(full).toHaveLength(3);
+  expect(full[0]?.text).toBe(text.split("\n").slice(1, 9).join("\n").slice(2));
+  expect(full[0]?.line).toBe(2);
+  expect(full[1]?.text).toBe("Second entry.\nLazy continuation.");
+  expect(full[1]?.line).toBe(10);
+  expect(full[2]?.category).toBe("open_question");
+  expect(parseLearningFile(text, "stage", "design")[0]?.text).toBe("First entry.");
+  const practices = parseLearningFile("## Mandated\n- Keep context.\n  Include why it applies.\nAlways cite sources.\n## Learnings\n" + rule + "\n  Preserve the reason.\n", "project", null, true);
+  expect(practices.map(entry => entry.text)).toEqual([
+    "Keep context.\n  Include why it applies.", "Always cite sources.",
+    "Keep a retry's idempotency key stable.\n  Preserve the reason.",
+  ]);
+  expect(practices[2]?.cid).toBe("c1");
+  const spaced = "## Tradeoffs\n- Keep all paragraphs.\n" + "\n".repeat(20_000) + "  Final paragraph.\n";
+  expect(parseLearningFile(spaced, "stage", "design", true)[0]?.text).toBe(spaced.slice("## Tradeoffs\n- ".length).trimEnd());
 });
 
 test("shared memory is counted once per source; notes preserve their intent, unit and stage", async () => {
@@ -263,4 +284,45 @@ test("an unavailable long source stays marked shortened, and paused collections 
   expect(data.entries.find((entry: any) => entry.shortened).text.length).toBe(16_000);
   expect(data.issues.some((issue: any) => issue.message.includes("shortened"))).toBe(true);
   expect(data.issues.some((issue: any) => issue.message.includes("paused"))).toBe(true);
+}, 30_000);
+
+test("Portfolio restores multiline entries even from a collection that did not mark them shortened", async () => {
+  const f = await setup({ [notes]: "## Tradeoffs\n- First line.\n  Full committed continuation.\n  api_key=multiline-private-value\n- Second entry.\n" });
+  const cached = f.service.store.learnings(LOCAL_ADMIN).entries.find(entry => entry.text === "First line.")!;
+  expect(cached.shortened).toBe(false);
+  await f.commit("New memory not yet collected", { [notes]: "## Tradeoffs\n- Later content.\n" }, "2026-10-03T12:00:00Z");
+  const data = await exportPortfolioLearnings(f.service.store, LOCAL_ADMIN, {});
+  const restored = data.entries.find(entry => entry.source.line === 2 && entry.kind === "note")!;
+  expect(restored.text).toContain("First line.\n  Full committed continuation.");
+  expect(restored.source.commit).toBe(f.first);
+  expect(restored.shortened).toBe(false);
+  expect(restored.redacted).toBe(true);
+  expect(JSON.stringify(data)).not.toContain("multiline-private-value");
+  expect(JSON.stringify(data)).not.toContain("Later content");
+  expect(data.issues).toHaveLength(0);
+}, 30_000);
+
+test("unavailable ordinary sources produce one issue per file and mark each cached entry incomplete", async () => {
+  const f = await setup();
+  const audit = f.service.store.get(f.id).audit!;
+  for (const entry of audit.learnings!.entries) entry.source.commit = "0".repeat(40);
+  f.service.store.publish(f.id, audit, {});
+  const data = await exportPortfolioLearnings(f.service.store, LOCAL_ADMIN, {});
+  expect(data.entries).toHaveLength(8);
+  expect(data.entries.every(entry => entry.shortened)).toBe(true);
+  expect(data.issues).toHaveLength(2);
+}, 30_000);
+
+test("exports handle a large single-source collection without dropping entries", async () => {
+  const f = await setup({ [notes]: "## Tradeoffs\n" + Array.from({ length: 10_000 }, (_, i) => `- Scale entry ${i}.\n  Supporting detail ${i}.`).join("\n") });
+  const data = await exportPortfolioLearnings(f.service.store, LOCAL_ADMIN, { kind: "note" });
+  expect(data.entries).toHaveLength(10_000);
+  expect(data.entries.some(entry => entry.text === "Scale entry 9999.\n  Supporting detail 9999.")).toBe(true);
+  expect(data.issues).toHaveLength(0);
+}, 30_000);
+
+test("cancelled Portfolio exports stop before reading sources", async () => {
+  const f = await setup(), controller = new AbortController();
+  controller.abort();
+  await expect(exportPortfolioLearnings(f.service.store, LOCAL_ADMIN, {}, controller.signal)).rejects.toThrow();
 }, 30_000);

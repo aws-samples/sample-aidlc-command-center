@@ -89,7 +89,7 @@ adding one. To use a different settings file, pass `--config <file>` or set
 
 ## Export learnings
 
-From an intent's **Learnings** tab, choose **Export learnings → Download**. Markdown is the default; JSON is available for automated imports. The export covers all listed intents and spaces in that workspace, including uncommitted memory and shared rules once per source. Phase and unit filters do not restrict it.
+From an intent's **Learnings** tab, choose **Export learnings → Download Markdown**. JSON is also available for automated imports. The export covers all listed intents and spaces in that workspace, including uncommitted memory and shared rules once per source. Phase and unit filters do not restrict it.
 
 See [Export learnings](../../docs/learnings-export.md) for source references, collection limits, and Portfolio's export options.
 

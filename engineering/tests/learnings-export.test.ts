@@ -73,3 +73,37 @@ test("unreadable, oversized, and symlink sources are identified without exportin
   expect(data.issues).toHaveLength(3);
   expect(JSON.stringify(data)).not.toContain("Outside private learning");
 });
+
+test("a linked workflow root or space cannot import another workspace's memory", async () => {
+  const outside = await makeWorkspace();
+  const root = await mkdtemp(join(tmpdir(), "cc-export-linked-"));
+  await symlink(join(outside, "aidlc"), join(root, "aidlc"));
+  const linked = await exportWorkspaceLearnings(root, new Date());
+  expect(linked.entries).toEqual([]);
+  expect(linked.issues).toHaveLength(1);
+  expect(linked.issues[0]?.source).toBe("aidlc");
+  const local = await makeWorkspace();
+  await symlink(join(outside, "aidlc/spaces/default"), join(local, "aidlc/spaces/linked"));
+  const data = await exportWorkspaceLearnings(local, new Date());
+  expect(data.entries.every(entry => entry.space.name === "default")).toBe(true);
+  expect(data.issues.some(issue => issue.source.endsWith("/linked"))).toBe(true);
+});
+
+test("Engineering preserves multiline notes and redacts their continuation text", async () => {
+  const root = await makeWorkspace({ questions: {
+    "construction/beta/code-generation/memory.md": "## Tradeoffs\n- Keep the fallback.\n  It handles retries.\n\n  - Preserve the original key.\n  api_key=continuation-private-value\n- Another entry.\n",
+  } });
+  const data = await exportWorkspaceLearnings(root, new Date());
+  const entry = data.entries.find(entry => entry.text.startsWith("Keep the fallback."))!;
+  expect(entry.text).toContain("\n  It handles retries.\n\n  - Preserve the original key.");
+  expect(entry.redacted).toBe(true);
+  expect(entry.source.line).toBe(2);
+  expect(JSON.stringify(data)).not.toContain("continuation-private-value");
+  expect(data.entries.filter(entry => entry.scope === "stage")).toHaveLength(2);
+});
+
+test("cancelled Engineering exports stop instead of returning a successful partial file", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  await expect(exportWorkspaceLearnings(ws, new Date(), controller.signal)).rejects.toThrow();
+});

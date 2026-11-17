@@ -9,6 +9,7 @@ import type { Principal } from "./store.ts";
 
 /** Freeze the authorized collection once; ignore pagination and preserve each file's collected commit. */
 export async function exportPortfolioLearnings(store: RepositoryStore, principal: Principal, filters: LearningFilters, signal?: AbortSignal): Promise<LearningsExport> {
+  signal?.throwIfAborted();
   const records = store.visible(principal);
   const selected = portfolioLearnings(records, store.groups.list(principal).initiatives, filters, false);
   const carried = Object.fromEntries(Object.entries(selected.scope).filter(([key, value]) =>
@@ -36,30 +37,37 @@ export async function exportPortfolioLearnings(store: RepositoryStore, principal
       result.issues.push({ source: `${record.repository.name}/${issue.directory}`, message: issue.message });
     }
   }
-  // Only unusually long entries need another read. Read each source once and retain the existing redaction.
-  const fullFiles = new Map<string, Promise<Awaited<ReturnType<typeof readAttentionFile>>>>();
+  // Restore every source once: older collections retain only the first line of
+  // a multiline entry, even when it was not marked shortened. Keep only parsed
+  // entries in the cache, with the committed reader's redaction intact.
+  const entryKey = (entry: { line: number; kind: string; category: string }) => `${entry.line}:${entry.kind}:${entry.category}`;
+  const fullFiles = new Map<string, { entries: Map<string, ReturnType<typeof parseLearningFile>[number]>; redacted: boolean } | null>();
   for (const row of selected.entries) {
+    signal?.throwIfAborted();
     let text = row.text, shortened = row.shortened, redacted = row.redacted;
-    if (shortened) {
-      const key = `${row.repository.id}\0${row.source.commit}\0${row.source.path}`;
+    const key = `${row.repository.id}\0${row.source.commit}\0${row.source.path}`;
+    if (!fullFiles.has(key)) {
       try {
-        let file = fullFiles.get(key);
-        if (!file) {
-          file = readAttentionFile(store.data, {
-            id: row.id, repositoryId: row.repository.id, commit: row.source.commit,
-            kind: "artifact", path: row.source.path, line: row.source.line, candidates: [row.source.path], evidence: [],
-          }, signal);
-          fullFiles.set(key, file);
-        }
-        const document = await file;
-        const original = parseLearningFile(document.content, row.scope, row.stage)
-          .find(entry => entry.line === row.source.line && entry.kind === row.kind && entry.category === row.category);
-        if (!original) throw new Error("Entry unavailable");
-        text = original.text; shortened = false; redacted ||= document.redacted;
+        const document = await readAttentionFile(store.data, {
+          id: row.id, repositoryId: row.repository.id, commit: row.source.commit,
+          kind: "artifact", path: row.source.path, line: row.source.line, candidates: [row.source.path], evidence: [],
+        }, signal);
+        fullFiles.set(key, {
+          entries: new Map(parseLearningFile(document.content, row.scope, row.stage, true).map(entry => [entryKey(entry), entry])),
+          redacted: document.redacted,
+        });
       } catch {
-        if (signal?.aborted) throw signal.reason;
-        result.issues.push({ source: `${row.repository.name}/${row.source.path}:${row.source.line}`, message: "Full text could not be restored from the collected commit; this entry remains shortened." });
+        signal?.throwIfAborted();
+        fullFiles.set(key, null);
+        result.issues.push({ source: `${row.repository.name}/${row.source.path}`, message: "Full text could not be restored from the collected commit; cached entries from this file are marked shortened." });
       }
+    }
+    const file = fullFiles.get(key);
+    const original = file?.entries.get(entryKey({ ...row, line: row.source.line }));
+    if (original) { text = original.text; shortened = false; redacted ||= file!.redacted; }
+    else {
+      shortened = true;
+      if (file) result.issues.push({ source: `${row.repository.name}/${row.source.path}:${row.source.line}`, message: "The cached entry could not be matched to its source; full text is unavailable." });
     }
     result.entries.push({
       id: row.id, kind: row.kind, category: row.category, scope: row.scope, text, shortened, redacted,
@@ -71,5 +79,6 @@ export async function exportPortfolioLearnings(store: RepositoryStore, principal
       source: { path: row.source.path, line: row.source.line, commit: row.source.commit },
     });
   }
+  signal?.throwIfAborted();
   return result;
 }

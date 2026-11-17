@@ -13,7 +13,8 @@ const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const MAX_FILE = 2 * 1024 * 1024, MAX_BYTES = 16 * 1024 * 1024;
 
 /** All native spaces and listed intents in an already authorized workspace. Reads no workflow state into the export. */
-export async function exportWorkspaceLearnings(root: string, now: Date): Promise<LearningsExport> {
+export async function exportWorkspaceLearnings(root: string, now: Date, signal?: AbortSignal): Promise<LearningsExport> {
+  signal?.throwIfAborted();
   const workspace = { id: hash(root), name: basename(root), directory: "." };
   const result: LearningsExport = {
     schemaVersion: 1, view: "engineering", basis: "local-files", generatedAt: now.toISOString(),
@@ -22,8 +23,16 @@ export async function exportWorkspaceLearnings(root: string, now: Date): Promise
   let bytes = 0, files = 0, visited = 0, stopped = false;
   const issue = (source: string, message: string) => result.issues.push({ source, message });
   const limit = (path: string, message: string) => { if (!stopped) issue(path, message); stopped = true; };
-  const refs = await listIntents(root), base = join(root, "aidlc");
+  const base = join(root, "aidlc");
+  try {
+    if (!(await lstat(base)).isDirectory() || !await contain(root, base)) {
+      issue("aidlc", "Workflow memory must be a directory inside the workspace; symbolic links are not exported.");
+      return result;
+    }
+  } catch { issue("aidlc", "Workflow memory directory could not be read."); return result; }
+  const refs = await listIntents(root);
   const read = async (path: string, space: string, scope: LearningScope, ref: IntentRef | null, stage: string | null, unit: string | null) => {
+    signal?.throwIfAborted();
     if (stopped) return;
     let info;
     try { info = await lstat(join(root, path)); }
@@ -36,11 +45,12 @@ export async function exportWorkspaceLearnings(root: string, now: Date): Promise
     try {
       // Bound the actual read too, in case a local writer grows the file after lstat.
       const buffer = await Bun.file(contained).slice(0, MAX_FILE + 1).arrayBuffer();
+      signal?.throwIfAborted();
       bytes += buffer.byteLength;
       if (buffer.byteLength > MAX_FILE || bytes > MAX_BYTES) { limit(path, "Memory changed beyond the export read limits. Remaining files were not read."); return; }
       const text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
       if (text.includes("\0")) { issue(path, "Memory is not a supported text file."); return; }
-      const parsed = parseLearningFile(text, scope, stage);
+      const parsed = parseLearningFile(text, scope, stage, true);
       if (result.entries.length + parsed.length > 20_000) { limit(path, "Export exceeds 20,000 entries. Remaining files were not read."); return; }
       for (const entry of parsed) {
         const safe = safeDocument(entry.text);
@@ -52,9 +62,10 @@ export async function exportWorkspaceLearnings(root: string, now: Date): Promise
           repository: null, source: { path, line: entry.line, commit: null },
         });
       }
-    } catch { issue(path, "Memory could not be read as UTF-8 text."); }
+    } catch { signal?.throwIfAborted(); issue(path, "Memory could not be read as UTF-8 text."); }
   };
   const walk = async (path: string, ref: IntentRef, relative: string[] = []) => {
+    signal?.throwIfAborted();
     if (stopped) return;
     if (++visited > 20_000) { limit(path, "Export directory scan limit reached. Remaining directories were not read."); return; }
     if (relative.length > 32) { issue(path, "Memory directory exceeds the supported depth."); return; }
@@ -73,7 +84,7 @@ export async function exportWorkspaceLearnings(root: string, now: Date): Promise
           await read(child, ref.space, "stage", ref, relative.at(-1)!, relative.length === 3 && relative[0] === "construction" ? relative[1]! : null);
         } else if (entry.isSymbolicLink()) issue(child, "Symbolic links are not exported.");
       }
-    } catch { issue(path, "Intent directory could not be read."); }
+    } catch { signal?.throwIfAborted(); issue(path, "Intent directory could not be read."); }
   };
   const spacesPath = "aidlc/spaces";
   try {
@@ -82,21 +93,26 @@ export async function exportWorkspaceLearnings(root: string, now: Date): Promise
     }
     const spaces = (await readdir(join(root, spacesPath), { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
     for (const space of spaces) {
+      signal?.throwIfAborted();
       if (stopped) break;
-      if (!space.isDirectory()) continue;
+      if (!space.isDirectory()) {
+        if (space.isSymbolicLink()) issue(`${spacesPath}/${space.name}`, "Symbolic links are not exported.");
+        continue;
+      }
       const memory = `${spacesPath}/${space.name}/memory`;
       // A memory directory symlink is never traversed, even if its target is inside aidlc.
       try {
         if ((await lstat(join(root, memory))).isDirectory()) {
           for (const scope of ["org", "team", "project"] as const) await read(`${memory}/${scope}.md`, space.name, scope, null, null, null);
         } else issue(memory, "Shared memory must be a directory; symbolic links are not exported.");
-      } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") issue(memory, "Shared memory could not be read."); }
+      } catch (error) { signal?.throwIfAborted(); if ((error as NodeJS.ErrnoException).code !== "ENOENT") issue(memory, "Shared memory could not be read."); }
       const intents = `${spacesPath}/${space.name}/intents`;
       try {
         if (!(await lstat(join(root, intents))).isDirectory()) { issue(intents, "Intent directories cannot be symbolic links."); continue; }
         for (const ref of refs.filter(ref => ref.space === space.name)) await walk(`${intents}/${ref.dir}`, ref);
-      } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") issue(intents, "Intent directory could not be read."); }
+      } catch (error) { signal?.throwIfAborted(); if ((error as NodeJS.ErrnoException).code !== "ENOENT") issue(intents, "Intent directory could not be read."); }
     }
-  } catch { issue(spacesPath, "Workflow spaces could not be read."); }
+  } catch { signal?.throwIfAborted(); issue(spacesPath, "Workflow spaces could not be read."); }
+  signal?.throwIfAborted();
   return result;
 }

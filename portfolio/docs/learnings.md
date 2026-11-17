@@ -24,7 +24,9 @@ Scan the list on the left and select an entry to read its original wording, work
 
 ## Export learnings
 
-Choose **Export learnings** to download Markdown or JSON across **All connected workspaces** you can access. Choose **Current filters · all pages** to export the selected workspace, initiative, search, category, and heatmap scope, including later results pages.
+Choose **Export learnings** in the blue export area to download Markdown or JSON. Under **What to export**, choose **All connected workspaces** to include every intent you can access, or **Current filtered results** to apply the workspace, initiative, search, category, and heatmap filters across all results pages.
+
+Dropdown filters apply immediately. Use **Apply** or Enter for search text. The export panel lists the filters included in **Current filtered results**.
 
 The file includes original text, intent or shared context, source paths and lines, commits, and collection issues. Engineering offers the same formats for all intents in one local workspace. See [Export learnings](../../docs/learnings-export.md) for scope, completeness, and the JSON contract.
 

@@ -169,7 +169,7 @@ export async function handle(req: Request, ctx: ServerCtx): Promise<Response> {
       if (!found) return text(404, "Unknown workspace");
       const format = url.searchParams.get("format") ?? "markdown";
       if (format !== "markdown" && format !== "json") return text(400, "Choose Markdown or JSON.");
-      return withSecurity(learningsDownload(await exportWorkspaceLearnings(found.path, ctx.now()), format), true);
+      return withSecurity(learningsDownload(await exportWorkspaceLearnings(found.path, ctx.now(), req.signal), format), true);
     }
     if (path === "/api/health") return json(await buildHealth(ctx.found, ctx.now(), healthOptsOf(ctx)));
     if (path === "/api/stream") return withSecurity(ctx.hub.stream(req), true);

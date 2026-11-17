@@ -88,10 +88,14 @@ export function learningsMarkdown(data: LearningsExport): string {
 
 export function learningsDownload(data: LearningsExport, format: "markdown" | "json"): Response {
   const json = format === "json";
+  const scope = data.view === "engineering" ? data.entries[0]?.workspace.name ?? "workspace"
+    : Object.keys(data.filters).length ? "filtered" : "all-workspaces";
+  const slug = scope.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "workspace";
+  const timestamp = data.generatedAt.replace(/[:.]/g, "-");
   return new Response(json ? JSON.stringify(data, null, 2) + "\n" : learningsMarkdown(data), {
     headers: {
       "Content-Type": json ? "application/json; charset=utf-8" : "text/markdown; charset=utf-8",
-      "Content-Disposition": `attachment; filename="aidlc-learnings-${data.view}-${data.generatedAt.slice(0, 10)}.${json ? "json" : "md"}"`,
+      "Content-Disposition": `attachment; filename="aidlc-learnings-${data.view}-${slug}-${timestamp}.${json ? "json" : "md"}"`,
       "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
       "X-Export-Entries": String(data.entries.length), "X-Export-Issues": String(data.issues.length),
     },
