@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/todogroup/repolinter/master/rulesets/schema.json",
+  "extends": "https://raw.githubusercontent.com/todogroup/repolinter/master/rulesets/default.json",
+  "rules": {
+    "source-license-headers-exist": {
+      "level": "off"
+    }
+  }
+}

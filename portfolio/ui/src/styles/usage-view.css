@@ -1,0 +1,59 @@
+/* Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. */
+/* SPDX-License-Identifier: MIT-0 */
+.delivery-summary { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.token-summary > button { display: block; text-align: left; margin-top: 7px; color: #397daf; padding: 0; }
+.token-summary strong { font-size: 26px; font-weight: 650; line-height: 1.25; }
+.token-summary strong > span { color: #8b96a7; font-size: 16px; font-weight: 450; }
+.token-summary > p button { padding: 0; color: #287bbd; font-size: inherit; }
+.delivery-compact-tokens { color: #6f819c; }
+.portfolio-usage { display: flex; align-items: center; justify-content: space-between; gap: 12px 26px; padding: 13px 18px; margin: 0 0 16px; background: #fff; border: 1px solid #dce3ee; border-radius: 8px; }
+.portfolio-usage > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
+.usage-label { font-size: 9px; color: #7c889c; letter-spacing: .07em; }
+.portfolio-usage strong { font-size: 18px; font-weight: 600; color: #415a78; white-space: nowrap; }
+.portfolio-usage strong small, .portfolio-usage strong > span { font-size: 11px; font-weight: 450; color: #8995a8; }
+.portfolio-usage > p { color: #8090a7; font-size: 10px; line-height: 1.65; }
+.usage-panel { scroll-margin-top: 140px; outline-offset: 4px; }
+.usage-panel .card-head { align-items: start; gap: 15px; }
+.usage-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 0 20px 16px; }
+.usage-metrics article { padding: 13px 14px; border: 1px solid #e0e7f0; border-radius: 6px; min-width: 0; }
+.usage-metrics article > span { display: block; font-size: 10px; color: #7c889c; }
+.usage-metrics article > strong { display: block; margin: 5px 0; color: #3d5779; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.usage-metrics article > small { color: #8995a8; font-size: 10px; display: block; overflow-wrap: anywhere; }
+.usage-controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 20px 15px; }
+.usage-controls button { padding: 4px 10px; border: 1px solid #e0e6ef; border-radius: 20px; font-size: 10px; color: #65768e; background: #f5f7fa; }
+.usage-controls button.selected { border-color: #5997ce; background: #e9f2fb; color: #287bbd; }
+.usage-table { min-width: 740px; }
+.command-center .usage-table th, .command-center .usage-table td { padding: 11px 12px; }
+.command-center .usage-table th:first-child { padding-left: 20px; }
+.usage-table tbody th { font-size: 11px; font-weight: 550; color: #465b76; text-transform: none; letter-spacing: 0; border-bottom: 1px solid #e8ecf3; max-width: 210px; overflow-wrap: anywhere; }
+.usage-table td { font-size: 11px; font-variant-numeric: tabular-nums; color: #596d86; }
+.usage-missing { color: #97a2b3; }
+.usage-share { display: flex; align-items: center; gap: 8px; font-size: 10px; }
+.usage-share svg { width: 90px; height: 6px; }
+.usage-share-track { fill: #eef2f7; }
+.usage-share-fill { fill: #6095c7; }
+.usage-notes { padding: 12px 20px 16px; color: #8995a8; font-size: 10px; line-height: 1.7; }
+.usage-notes p + p { margin-top: 4px; }
+.usage-empty { padding: 0 20px 21px; color: #8995a8; font-size: 12px; line-height: 1.8; }
+.usage-empty > strong { display: block; font-size: 18px; font-weight: 550; color: #77859a; margin-bottom: 8px; }
+.usage-no-breakdown { color: #8995a8; font-size: 12px; padding: 6px 20px; }
+.usage-receipt { border: 1px solid #dfe6f0; border-radius: 7px; margin: 12px 0; padding: 16px; }
+.usage-receipt h3 { font-size: 13px; font-weight: 600; color: #435a78; }
+.usage-receipt > p { font-size: 11px; color: #8592a6; margin-top: 7px; }
+.usage-receipt-counts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 15px 0; }
+.usage-receipt-counts dt { font-size: 10px; color: #8290a5; }
+.usage-receipt-counts dd { font-size: 13px; font-weight: 550; color: #3d5779; margin: 5px 0 0; overflow-wrap: anywhere; }
+.usage-raw-breakdown strong, .usage-raw-breakdown code { display: block; }
+.usage-raw-breakdown code { margin-top: 5px; overflow-wrap: anywhere; font-size: 10px; }
+.usage-source-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 15px; font-size: 10px; color: #8995a8; }
+.usage-source-ref > code { flex-basis: 100%; overflow-wrap: anywhere; }
+@media(max-width:1100px) { .delivery-summary { grid-template-columns: repeat(3,minmax(0,1fr)); } .portfolio-usage { flex-wrap: wrap; } }
+@media(max-width:700px) {
+  .delivery-summary, .usage-metrics, .usage-receipt-counts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .usage-panel .card-head { flex-wrap: wrap; }
+  .usage-metrics { margin: 0 14px 15px; }
+  .usage-controls { margin-left: 14px; }
+  .usage-metrics article { padding: 12px; }
+  .usage-metrics article > strong { font-size: 22px; }
+  .portfolio-usage { gap: 7px; }
+}

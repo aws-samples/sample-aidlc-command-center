@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "Workspaces contains a persistent sidebar, global destinations, and the existing intent table.",
+    "All initiatives clears workspace scope; full initiative details and member drill-down preserve every workspace and the return path.",
+    "Link initiative distinguishes existing members; cancel makes no membership changes.",
+    "Linking persists selected workspace intents while retaining the existing member from another workspace, name, and description; the full editor remains available.",
+    "Version conflicts are shown without dropping selections or overwriting the initiative.",
+    "Linking from an intent preselects that intent and still requires an explicit save.",
+    "The sidebar responds to mobile and desktop sizes, supports both themes, retains global and workspace navigation, and the temporary test initiative is removed."
+  ],
+  "errors": [],
+  "target": "http://127.0.0.1:4580"
+}

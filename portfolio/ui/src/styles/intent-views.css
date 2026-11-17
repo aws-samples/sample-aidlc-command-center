@@ -1,0 +1,67 @@
+/* Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. */
+/* SPDX-License-Identifier: MIT-0 */
+.intent-list { --it-space: #2478bd; --it-initiative: #7054b6; }
+.intent-view-switch { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid #dce3ee; background: #f5f7fa; border-radius: 7px; }
+.intent-view-switch a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 11px; font-size: 12px; color: #738098; border: 1px solid transparent; border-radius: 5px; white-space: nowrap; text-decoration: none; }
+.intent-view-switch a:hover { background: #edf3fa; color: #296fa8; }
+.intent-view-switch a[aria-current="page"] { background: #fff; border-color: #c7daef; color: #2478bd; font-weight: 600; box-shadow: 0 1px 2px #263e6510; }
+.intent-list .filterbar { gap: 10px; }
+.intent-list .filterbar .search { min-width: 190px; }
+.intent-list .space-filter { max-width: 260px; }
+.intent-initiative-filter { max-width: 230px; }
+.intent-initiative-filter select { width: 100%; text-overflow: ellipsis; }
+.it-table { table-layout: fixed; min-width: 1040px; }
+.it-table th:first-child { width: 22%; }
+.it-table th:nth-child(2) { width: 15%; }
+.it-table th:nth-child(3) { width: 23%; }
+.it-table th:nth-child(4) { width: 13%; }
+.it-table th:nth-child(5) { width: 14%; }
+.it-table th:nth-child(6) { width: 13%; }
+.command-center .it-table th { padding: 11px 16px; background: #f5f7fa; }
+.command-center .it-table .it-space-heading { color: #296fa8; background: #edf5fd; }
+.command-center .it-table .it-initiative-heading { color: #7357ae; background: #f4f0fb; }
+.command-center .it-table td { padding: 18px 16px; vertical-align: top; font-size: 12px; border-color: #e8ecf3; }
+.it-table .it-space-cell { background: #f8fbff; border-left: 1px solid #e9eff8; }
+.it-table .it-initiative-cell { background: #fcfaff; border-left: 1px solid #eeeaf4; border-right: 1px solid #eeeaf4; }
+.it-table .row-title { color: #334159; font-size: 13px; font-weight: 650; }
+.it-table .row-meta { white-space: normal; overflow: visible; overflow-wrap: anywhere; font-size: 11px; line-height: 1.55; }
+.it-lifecycle-cell > strong { font-weight: 550; color: #546278; }
+.it-checkpoint-cell > span:first-child { color: #60708a; font-size: 11px; }
+.it-connection { display: inline-flex; gap: 6px; align-items: center; max-width: 100%; padding: 5px 8px; border: 1px solid; border-radius: 5px; font-size: 12px; font-weight: 550; line-height: 1.35; text-decoration: none; }
+.it-connection > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.it-space { color: var(--it-space); border-color: #cadff2; background: #edf5ff; }
+.it-initiative { color: var(--it-initiative); border-color: #ddd0ef; background: #f3edfb; }
+.it-connection:hover { text-decoration: none; border-color: currentColor; filter: brightness(.97); }
+.it-link-arrow { margin-left: auto; font-size: 11px; opacity: .75; }
+.it-space-source { display: block; font-size: 11px; line-height: 1.5; color: #7b8aa0; margin-top: 6px; overflow-wrap: anywhere; }
+.it-initiatives { display: flex; flex-wrap: wrap; gap: 5px; align-items: flex-start; }
+.it-unlinked { display: inline-block; padding: 5px 8px; border: 1px dashed #d6dde7; border-radius: 5px; color: #7a889d; background: #f7f8fa; font-size: 11px; }
+.it-status-cell .tag.purple { color: #7b5fbd; background: #f1eafa; }
+.it-status-cell .tag { white-space: normal; }
+.it-table-note { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid #e3e8f0; padding: 12px 18px; color: #7a879d; font-size: 11px; }
+.it-space-groups { display: grid; gap: 18px; padding: 0 16px 16px; }
+.it-space-group { border: 1px solid #dce5f0; border-radius: 7px; overflow: hidden; }
+.it-group-heading { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; background: #edf4fc; border-bottom: 1px solid #dce5f0; gap: 12px; }
+.it-group-title { display: flex; align-items: center; gap: 12px; }
+.it-group-icon { display: grid; place-items: center; width: 33px; height: 33px; color: #2874b4; background: #dceafb; border-radius: 6px; font-size: 22px; flex-shrink: 0; }
+.it-group-label { color: #6988aa; font-size: 9px; letter-spacing: .7px; text-transform: uppercase; }
+.it-group-heading h3 { font-size: 15px; line-height: 1.35; }
+.it-group-heading h3 a { color: #346a9d; }
+.it-group-heading p { color: #6e829a; font-size: 11px; margin-top: 2px; overflow-wrap: anywhere; }
+.it-group-count { font-size: 11px; color: #54789c; white-space: nowrap; }
+.it-table-spaces { min-width: 900px; }
+.it-table-spaces th:first-child { width: 27%; }
+.it-table-spaces th:nth-child(2) { width: 29%; }
+.it-table-spaces th:nth-child(3) { width: 15%; }
+.it-table-spaces th:nth-child(4) { width: 15%; }
+.it-table-spaces th:nth-child(5) { width: 14%; }
+@media (max-width: 700px) {
+  .intent-list .card-head { flex-direction: column; align-items: stretch; }
+  .intent-view-switch { align-self: flex-start; }
+  .intent-view-switch a { font-size: 11px; padding: 7px 9px; }
+  .intent-list .filterbar > .field { flex: 1 1 140px; max-width: none; }
+  .intent-list .filterbar .search { flex-basis: 100%; min-width: 0; }
+  .it-space-groups { padding: 0 9px 10px; }
+  .it-group-heading { padding: 11px; }
+  .it-table-note { padding: 12px 15px; font-size: 10px; }
+}

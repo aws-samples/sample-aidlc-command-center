@@ -1,0 +1,1147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aidlc-dashboard:aidlc-evidence:v1",
+  "title": "AIDLC portable evidence v1",
+  "description": "Versioned evidence and reproducible lifecycle measurements. Structural validation must be followed by the semantic checks in src/contract.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "project",
+    "intent",
+    "source",
+    "capturedAt",
+    "files",
+    "events",
+    "plans",
+    "coverage",
+    "findings",
+    "measurements"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aidlc-evidence/v1"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "workItem": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "adapter",
+        "version",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "adapter": {
+          "const": "native-audit/1.0"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      }
+    },
+    "capturedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sha256",
+          "bytes",
+          "complete"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maxItems": 1000
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "at",
+          "stage",
+          "unit",
+          "session",
+          "fields",
+          "ref"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]+$",
+            "maxLength": 100
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "Scope": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Stage": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Stage slug": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Current Stage": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Unit": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Unit name": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Session": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Session ID": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Workflow": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Phase": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "From phase": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "To phase": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Stage count": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Stages completed": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Fire id": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Sensor ID": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Duration ms": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Findings count": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Cap layer": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Cap value": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Observed value": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Configured severity": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Severity": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Gate effect": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Gate Effect": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Blocking Sensor IDs": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Revalidated": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Recovered": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Revision count": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Attempt Generation": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Run floor": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Artifact Fingerprint": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Source Fingerprint": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Unit Source Fingerprint": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Source Baseline": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Request Id": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Iteration": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Verdict": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Retry": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Recovery": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Recovery Cause": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Reviewer": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "File": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Output path": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Detail path": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Target": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Checkpoint": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Plan Target": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Bolt slug": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Bolt names": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Failed Bolt": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Batch number": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Walking skeleton": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Kind": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Mode": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Rhythm": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Verified": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Exit Code": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Verification Id": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Fingerprint": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Destination": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Heading": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Layer": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Rule count": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Sections Written": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Mandated Rules Appended": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Forbidden Rules Appended": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Sources Scanned": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Drafts": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Sensor": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Binding": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Path": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Direction": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Source": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Target stage": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Gate Scope": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Candidate-ID": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Content-Hash": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Manifest path": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Matches": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Destinations": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Reason": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Blocked reason": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Decision needed": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Question": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Requested change": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Requested action": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Next step": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Next Action": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Owner": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Decision owner": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Impact": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Feedback": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Decision": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Options": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Question Id": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Question ID": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Questions File": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Review File": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Review Record": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Review Record Digest": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Request Fingerprint": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Tokens In": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Tokens Out": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Cache Read": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Cache Write": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Tokens By Model": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Tokens By Agent": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Note": {
+                "enum": [
+                  "tool-unavailable",
+                  "script-error",
+                  "unverified-result"
+                ]
+              },
+              "Artifacts": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          },
+          "ref": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "shard",
+              "line",
+              "blockHash"
+            ],
+            "properties": {
+              "shard": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "blockHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "maxItems": 100000
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision",
+          "recordedAt",
+          "source",
+          "units"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "recordedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "dependencies",
+                "bolt"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "dependencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 180
+                  },
+                  "maxItems": 5000
+                },
+                "bolt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 180
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "maxItems": 5000
+          }
+        }
+      },
+      "maxItems": 100
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "events",
+        "stages",
+        "units",
+        "plans",
+        "sensors",
+        "gates",
+        "reviews",
+        "sessions",
+        "artifacts",
+        "learnings"
+      ],
+      "properties": {
+        "events": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "stages": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "units": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "plans": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "sensors": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "gates": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "reviews": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "sessions": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "artifacts": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        },
+        "learnings": {
+          "enum": [
+            "available",
+            "partial",
+            "not_recorded",
+            "unsupported",
+            "restricted"
+          ]
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "eventIds"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "eventIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "maxItems": 100000
+          }
+        }
+      },
+      "maxItems": 300000
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "runId",
+          "startedAt",
+          "completedAt",
+          "elapsedMs",
+          "openAgeMs",
+          "gateWaitMs",
+          "closedGateWaitMs",
+          "parkMs",
+          "eligible",
+          "intervals"
+        ],
+        "properties": {
+          "runId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "elapsedMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openAgeMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gateWaitMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closedGateWaitMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "parkMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "intervals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "family",
+                "id",
+                "name",
+                "stage",
+                "unit",
+                "generation",
+                "start",
+                "end",
+                "durationMs",
+                "status",
+                "evidence"
+              ],
+              "properties": {
+                "family": {
+                  "enum": [
+                    "stages",
+                    "gates",
+                    "parks",
+                    "sensors",
+                    "reviews",
+                    "sessions"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "stage": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 512
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 512
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "generation": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 512
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "start": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "end": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "durationMs": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "maxItems": 100000
+                }
+              }
+            },
+            "maxItems": 100000
+          }
+        }
+      },
+      "maxItems": 100000
+    }
+  }
+}

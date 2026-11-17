@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-16T19:32:29.864Z",
+  "checks": [
+    "The lifecycle board shows unit progress, question counts and current review follow-ups on each intent tile.",
+    "The intent shows planned vs built units and scoped stages, plus separate design, code, test and CI cells.",
+    "Unit cells open the original audit event; the committed plan is readable and downloadable.",
+    "Earlier failed reviews remain inspectable after a successful recheck, without staying in the current issue count.",
+    "Progress history focuses on completed work, approvals and reviews rather than session churn.",
+    "Open questions show their wording, options, owner and age; See why opens that exact question in Needs attention.",
+    "A question's source file opens inside the app with a download from the same checkpoint.",
+    "Built code remains distinct from a blocked build/test stage.",
+    "Current review findings include the requested change and a readable committed review record.",
+    "Mobile summaries and question cards fit; the unit matrix scrolls internally and source dialogs stay readable."
+  ],
+  "errors": [],
+  "mutations": [],
+  "screenshots": [
+    "delivery-portfolio.png",
+    "delivery-intent.png",
+    "delivery-plan.png",
+    "delivery-questions.png",
+    "delivery-review.png",
+    "delivery-mobile.png",
+    "delivery-questions-mobile.png"
+  ]
+}

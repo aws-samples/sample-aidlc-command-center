@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-16T19:32:25.923Z",
+  "checks": [
+    "Needs attention shows the recorded reason next to each status and an obvious See why action.",
+    "A blocked intent exposes its recorded cause, impact, owner, age, next step, and causal audit events.",
+    "The referenced check report is readable inline and downloadable from the same committed snapshot.",
+    "Multiple items remain distinct; plan approval includes the blocking check's evidence, and Escape returns to the list.",
+    "An awaiting-decision item shows the actual question and owner; its committed document includes both options.",
+    "Requested revisions retain the rejection reason even when the last event only records that revision started.",
+    "Stale checkpoints explain the reporting gap, and missing ownership is not invented.",
+    "Drill-down works from the list and intent page, preserving filters and Group by workspace on return.",
+    "Attention details and the decision question remain readable on mobile without horizontal overflow."
+  ],
+  "errors": [],
+  "mutations": [],
+  "screenshots": [
+    "attention-list.png",
+    "attention-blocker.png",
+    "attention-decision.png",
+    "attention-report.png",
+    "attention-decision-mobile.png"
+  ]
+}

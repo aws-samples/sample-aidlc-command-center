@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-11-16T19:32:35.303Z",
+  "browser": "Chrome",
+  "checks": [
+    "Intents defaults to separate Workspace and Initiatives columns, with a permanent two-view switch.",
+    "columns: every intent appears once, with all accessible initiative memberships and their recorded Workspaces.",
+    "workspaces: every intent appears once, with all accessible initiative memberships and their recorded Workspaces.",
+    "Workspace and Initiative links open their actual detail pages and browser Back returns to the intent list.",
+    "Repository, Workspace, Initiative, status, and search filters survive view changes, intent drill-down, and reload.",
+    "Reset preserves the selected view and workspace scope; empty results remain clear and recoverable in both layouts.",
+    "The switch is keyboard accessible; old preview bookmarks open the chosen view, and a fresh Intents visit defaults to columns.",
+    "Phase and attention scopes carry through the shared controls; Needs attention uses the same connection columns and grouping.",
+    "Both view controls remain visible on mobile, and wide tables scroll inside their own panels.",
+    "Column pagination remains intact; Workspace grouping reads every result page, avoids duplicates, and preserves the prior column page.",
+    "Legacy intents without a recorded Workspace remain visible in both layouts without inventing one.",
+    "No data mutations or browser runtime errors occurred."
+  ],
+  "errors": [],
+  "mutations": [],
+  "scope": "Main Intents views using committed demo records; controlled responses cover pagination and missing Workspace metadata."
+}

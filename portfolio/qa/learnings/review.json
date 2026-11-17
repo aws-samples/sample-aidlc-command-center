@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "errors": [],
+  "mutations": [],
+  "checks": [
+    "List and reading pane is the default",
+    "Workspace by stage heatmap",
+    "Category totals and lifecycle stage ordering",
+    "Heatmap cell selection and source evidence",
+    "Matrix context retained while reading",
+    "Unrecorded stages kept separate",
+    "Heatmap collapse and horizontal scrolling",
+    "Original text and counts",
+    "All four note categories",
+    "Source line and download",
+    "Workspace and initiative filters",
+    "Search and empty state",
+    "Dark theme",
+    "Mobile",
+    "Three organization previews retain all entries",
+    "Keyboard selection and focus",
+    "Selection survives reload",
+    "Reading remains stable during background checks",
+    "Manual refresh retains selection",
+    "Workspace expansion",
+    "Reading pane and source",
+    "Reading position retained",
+    "Table expansion",
+    "Filters retained across layouts",
+    "Home and Workspaces navigation"
+  ]
+}

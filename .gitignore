@@ -1,0 +1,19 @@
+node_modules
+.data*/
+# Local agent state; machine-specific, never published.
+.superpowers/
+.aidlc-reporting/
+*.sqlite*
+.env*
+!*.example
+qa/**/*.png
+qa/*.log
+qa/*.csv
+portfolio/qa/**/*.png
+portfolio/qa/*.log
+portfolio/qa/*.csv
+coverage/
+qa/e2e/
+# Built UI bundles
+portfolio/ui/dist/
+engineering/ui/dist/

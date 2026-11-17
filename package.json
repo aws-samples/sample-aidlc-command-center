@@ -1,0 +1,45 @@
+{
+  "name": "aidlc-command-center",
+  "version": "0.3.0",
+  "private": true,
+  "license": "MIT-0",
+  "type": "module",
+  "description": "Engineering and Portfolio views of AI-DLC work",
+  "workspaces": ["engineering", "portfolio"],
+  "packageManager": "bun@1.3.14",
+  "scripts": {
+    "start": "bun scripts/launch.ts",
+    "launch": "bun scripts/launch.ts",
+    "start:engineering": "bun scripts/launch.ts --view engineering",
+    "start:portfolio": "bun scripts/launch.ts --view portfolio",
+    "serve:portfolio": "bun portfolio/src/cli.ts serve",
+    "dev": "bun --watch portfolio/src/cli.ts serve",
+    "test": "bun test ./tests",
+    "test:e2e-tools": "bun test ./e2e/tests",
+    "e2e:aidlc": "bun e2e/run.ts",
+    "test:portfolio": "bun run --cwd portfolio test",
+    "test:engineering": "bun run --cwd engineering test",
+    "test:all": "bun run test && bun run test:portfolio && bun run test:engineering",
+    "check": "tsc --noEmit",
+    "check:portfolio": "bun run --cwd portfolio typecheck",
+    "check:engineering": "bun run --cwd engineering typecheck",
+    "check:all": "bun run check && bun run check:portfolio && bun run check:engineering",
+    "build:engineering": "bun run --cwd engineering build:ui",
+    "demo": "bun scripts/launch.ts --demo",
+    "demo:engineering": "bun scripts/launch.ts --demo --view engineering",
+    "demo:portfolio": "bun scripts/launch.ts --demo --view portfolio",
+    "demo:seed": "bun portfolio/scripts/seed-leadership-demo.ts",
+    "demo:live": "bun engineering/scripts/demo-live.ts",
+    "demo:audit": "bun portfolio/scripts/seed-demo.ts",
+    "benchmark": "bun portfolio/scripts/benchmark.ts",
+    "aidlc-dashboard": "bun portfolio/src/cli.ts"
+  },
+  "engines": {
+    "bun": ">=1.3.14"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/bun": "1.3.14",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,143 @@
+/* Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. */
+/* SPDX-License-Identifier: MIT-0 */
+/* Engineering's dark palette, applied to Portfolio's existing views and evidence. */
+html[data-theme="dark"] .command-center.portfolio-theme {
+  --bg:#0e1014; --surf:#161920; --surf2:#1b1f27; --surf3:#232833;
+  --line:#262b35; --fg:#d9dce2; --dim:#8b919d; --faint:#5a606b;
+  --run:#62b4f0; --runbg:#18283a; --wait:#e2a63c; --waitbg:#2e2513;
+  --ok:#5fc58b; --okbg:#152f22; --bad:#e46d6d; --badbg:#321919;
+  --pur:#a891f0; --bar:#5e99d4; --bar2:#30495f; --shadow:none;
+  --white:var(--surf); --pur-bg:#262036;
+}
+html[data-theme="dark"] .portfolio-theme *{border-color:var(--line)}
+html[data-theme="dark"] .portfolio-theme tr:hover{background:var(--surf2)}
+html[data-theme="dark"] .portfolio-theme :is(
+  .v-intent-tile,.v-timeline-summary>div,.v-segmented,.initiative-intro,
+  .intent-group-memberships,.spaces-overview,.intent-space-context,.provider-card,
+  .delivery-metric,.portfolio-usage,.delivery-matrix tbody th,
+  dialog,.attention-dialog .modal-head,.delivery-options>div,
+  .delivery-review-findings>div,.delivery-question.answered,.source-card
+) { background:var(--surf);border-color:var(--line);color:var(--fg); }
+html[data-theme="dark"] .portfolio-theme :is(
+  .portfolio-focus,.space-repo,.intent-view-switch,.it-unlinked,.usage-controls button,
+  .token-metric-switch button,.v-timeline-axis,.v-missing-repo,.attention-next-step,
+  .attention-event-fields dl,.attention-file-heading,.attention-file-lines,.delivery-cell,
+  .delivery-readiness>article,.attention-item-switch button,.attention-detail-card.gray,
+  .attention-reason.gray,.initiative-repositories>span,.token-heat-cell.heat-missing,
+  .heat-0,pre,code,.demo-ribbon,.evidence-provenance,.flow-step,.stat-icon
+) { background:var(--surf2);border-color:var(--line);color:var(--dim); }
+html[data-theme="dark"] .portfolio-theme :is(
+  .spaces-overview-icon,.spaces-overview-count,.space-scope,.it-space,
+  .it-group-heading,.it-group-icon,.intent-group-memberships>a,.initiative-symbol,
+  .initiative-selected button,.portfolio-initiative-note,.attention-request,
+  .delivery-change-notes>span,.v-summary-blue,.v-coverage-blocks a,
+  .usage-controls button.selected,.token-metric-switch button.selected,
+  .attention-item-switch button[aria-pressed="true"],.v-segmented>a[aria-current="true"],
+  .provider-card.selected,.intent-view-switch a[aria-current="page"],.info-strip
+) { background:var(--runbg);border-color:var(--bar2);color:var(--run); }
+html[data-theme="dark"] .portfolio-theme :is(
+  .it-initiative,.it-initiative-heading,.v-summary-purple,.tag.purple,.provider-git
+) { background:var(--pur-bg);border-color:var(--pur-bg);color:var(--pur); }
+html[data-theme="dark"] .portfolio-theme .v-revising{--state-soft:var(--pur-bg)}
+html[data-theme="dark"] .portfolio-theme .v-unknown{--state-soft:var(--waitbg)}
+html[data-theme="dark"] .portfolio-theme .it-table .it-space-cell{background:color-mix(in srgb,var(--runbg) 35%,var(--surf))}
+html[data-theme="dark"] .portfolio-theme .it-table .it-initiative-cell{background:color-mix(in srgb,var(--pur-bg) 35%,var(--surf))}
+html[data-theme="dark"] .portfolio-theme .it-table .it-space-heading{background:var(--runbg);color:var(--run)}
+html[data-theme="dark"] .portfolio-theme :is(
+  .attention-detail-card,.attention-reason,.delivery-question,.delivery-review.needs-changes,
+  .v-repository-warning,.v-followup-symbol,.v-summary-amber,.v-coverage-blocks .v-coverage-gap,
+  .portfolio-focus.is-active,.v-attention-link>span
+) { background:var(--waitbg);border-color:var(--line); }
+html[data-theme="dark"] .portfolio-theme :is(.attention-detail-card.red,.attention-reason.red){background:var(--badbg);border-color:var(--bad)}
+html[data-theme="dark"] .portfolio-theme :is(.v-completed-tray,.delivery-answer,.delivery-cell.completed){background:var(--okbg);color:var(--ok);border-color:var(--line)}
+html[data-theme="dark"] .portfolio-theme .delivery-cell.in_progress{background:var(--runbg);color:var(--run)}
+html[data-theme="dark"] .portfolio-theme :is(.delivery-cell.blocked,.delivery-cell.revising,.delivery-cell.awaiting_approval){background:var(--waitbg);color:var(--wait)}
+html[data-theme="dark"] .portfolio-theme :is(.portfolio-focus strong,.initiative-status-bar,.delivery-unit-bar,.attention-item-number,.v-phase-strip>span){background:var(--surf3)}
+html[data-theme="dark"] .portfolio-theme .v-phase-strip .v-phase-completed{background:var(--ok)}
+html[data-theme="dark"] .portfolio-theme .v-phase-strip .v-phase-underway{background:var(--run)}
+html[data-theme="dark"] .portfolio-theme .v-phase-strip .v-phase-skipped{background:repeating-linear-gradient(135deg,var(--surf3) 0 2px,var(--surf) 2px 4px)}
+html[data-theme="dark"] .portfolio-theme :is(.provider-card:hover,.initiative-choice:hover,.v-phase-chart>a:hover,.v-timeline-row:hover,.preview-menu-panel a:hover){background:var(--surf2)}
+html[data-theme="dark"] .portfolio-theme .v-timeline-row.v-stale-row{background:var(--waitbg)}
+html[data-theme="dark"] .portfolio-theme .v-timeline-row.v-stale-row:hover{background:color-mix(in srgb,var(--waitbg) 75%,var(--surf3))}
+html[data-theme="dark"] .portfolio-theme .initiative-choice:has(input:checked){background:var(--runbg)}
+html[data-theme="dark"] .portfolio-theme :is(.primary,.heat-3,.heat-4){color:var(--bg)}
+html[data-theme="dark"] .portfolio-theme :is(.secondary,.ghost):hover{background:var(--surf2)}
+html[data-theme="dark"] .portfolio-theme .primary:hover{background:var(--bar);border-color:var(--bar)}
+html[data-theme="dark"] .portfolio-theme .attention-file-lines .highlight{background:var(--runbg)}
+
+/* Text in the original light-only views now follows the shared contrast levels. */
+html[data-theme="dark"] .portfolio-theme :is(
+  h4,.v-phase-chart strong,.v-timeline-summary strong,.v-timeline-name strong,
+  .v-missing-repo>strong,.v-followup strong,.v-timeline-age strong,
+  .spaces-overview-summary strong,.space-card h2 .space-link,.space-how summary,
+  .it-lifecycle-cell>strong,.it-checkpoint-cell>span:first-child,
+  .attention-reason>p,.attention-metadata dd,.attention-next-step p,.attention-impact strong,
+  .attention-event-heading strong,.attention-event-facts dd,.attention-event-fields dd,
+  .attention-file-heading strong,.attention-file-lines code,
+  .delivery-metric>strong,.delivery-matrix tbody th strong,.delivery-milestones strong,
+  .delivery-options p,.delivery-question-meta strong,.delivery-review-findings h4,
+  .portfolio-usage strong,.usage-metrics article>strong,.usage-receipt-counts dd,
+  .token-phase-summary strong,.token-phase-bars strong,.provider-footnote strong
+) {color:var(--fg)}
+html[data-theme="dark"] .portfolio-theme :is(
+  .portfolio-filter-heading p,.portfolio-no-matches p,.v-ring span,.v-phase-chart>a,
+  .v-big-fraction span,.v-coverage-panel>p,.v-board-scroll-hint,.v-tile-arrow,.v-tile-space,
+  .v-missing-repo>p,.v-preview-footer,.v-lane-head>strong,.v-empty-lane,.v-empty-lane>span,
+  .v-timeline-summary p,.v-timeline-summary p>span,.v-timeline-axis>span,.v-axis-dates,
+  .v-timeline-name p,.v-timeline-age>span,.v-followup,.v-followup p,.v-empty,.v-empty-small,
+  .spaces-overview-summary,.spaces-overview-copy p,.space-location,.space-card-label,
+  .space-card-stats span,.space-how,.space-context-note,.space-explore p,.space-source dt,
+  .intent-space-context>span:first-child,.intent-space-context .context-repositories,
+  .it-space-source,.it-table-note,.it-group-heading p,.it-group-count,.it-group-label,
+  .it-attention-reason,.attention-trigger small,.attention-context,.attention-card-title>span,
+  .attention-detail-card p,.attention-item-switch small,.attention-section-label,
+  .attention-reason>small,.attention-impact,.attention-metadata dt,.attention-metadata small,
+  .attention-section-description,.attention-event-heading time,.attention-event-scope,
+  .attention-event-facts dt,.attention-event-fields dt,.attention-event-fields,.attention-provenance code,
+  .attention-event-note,.attention-empty-evidence,.attention-file-heading span,.attention-file-heading code,
+  .attention-file-toolbar,.attention-file-lines b,.attention-footer-note,
+  .delivery-metric>span,.delivery-metric>p,.delivery-metric>strong>span,.delivery-compact,
+  .delivery-panel-note,.delivery-readiness span,.delivery-readiness strong,.delivery-readiness small,
+  .delivery-matrix tbody th span,.delivery-milestones small,.delivery-checkpoint-range,
+  .delivery-question-context,.delivery-question-meta,.delivery-review-head p,
+  .delivery-review-findings code,.delivery-review-findings p,.delivery-empty,.delivery-source-toolbar,
+  .usage-label,.portfolio-usage strong small,.portfolio-usage strong>span,.portfolio-usage>p,
+  .usage-metrics article>span,.usage-metrics article>small,.usage-missing,.usage-notes,
+  .usage-empty,.usage-empty>strong,.usage-no-breakdown,.usage-receipt>p,.usage-receipt-counts dt,
+  .usage-source-ref,.token-comparison-note,.token-phase-summary p,.token-heat-legend,
+  .token-phase-bars span,.token-heatmap tbody th small,.token-empty-option,
+  .connection-workflow,.connection-workflow i,.provider-arrow,
+  .breadcrumbs a,.connection,footer,.key-value>span,.source-card p,.empty,.empty p
+) {color:var(--dim)}
+html[data-theme="dark"] .portfolio-theme :is(
+  .attention-trigger,.attention-request p,.attention-detail-card .attention-card-question,
+  .attention-request .attention-section-label,.attention-file-pagination button,
+  .delivery-text-button,.delivery-compact-units,.delivery-more>summary,
+  .delivery-options b,.token-summary>button,.token-summary>p button,
+  .portfolio-clear,.v-status-legend a:hover,.v-preview-footer>a,.v-missing-repo>a,
+  .it-group-heading h3 a,.space-card-open,.token-counter-symbol,.token-heatmap-toggle span
+) {color:var(--run)}
+html[data-theme="dark"] .portfolio-theme :is(
+  .v-attention-link,.v-coverage-note,.v-repository-warning,.v-followup>span:last-child,
+  .initiative-attention,.delivery-metric.waiting>strong,.delivery-compact-wait,
+  .delivery-question-key,.delivery-review-pending,.delivery-review-findings span
+) {color:var(--wait)}
+html[data-theme="dark"] .portfolio-theme .v-age-warning{color:var(--wait)!important}
+html[data-theme="dark"] .portfolio-theme :is(.delivery-metric.reviewing>strong,.delivery-compact-review,.initiative-remove){color:var(--bad)}
+html[data-theme="dark"] .portfolio-theme :is(.v-completed-label,.v-completed-label h3,.v-completed-tray a,.v-completed-tray a strong,.delivery-readiness strong.completed){color:var(--ok)}
+html[data-theme="dark"] .portfolio-theme .delivery-readiness strong.in_progress{color:var(--run)}
+html[data-theme="dark"] .portfolio-theme :is(.delivery-readiness strong.blocked,.delivery-readiness strong.revising){color:var(--wait)}
+html[data-theme="dark"] .portfolio-theme :is(
+  .v-tile-bottom,.v-timeline-row,.v-timeline-axis,.v-timeline-table,
+  .portfolio-view-switch,.preview-context-tabs,.source-card,
+  .attention-timeline>li,.attention-event-facts,.attention-event-fields,
+  .delivery-readiness,.delivery-milestones>li,.delivery-options>div,
+  .it-table td,.it-group-heading,.it-table-note,.token-phase-summary
+) {border-color:var(--line)}
+html[data-theme="dark"] .portfolio-theme .token-bar-track{fill:var(--surf3)}
+html[data-theme="dark"] .portfolio-theme svg :is([fill="#fff"],[fill="#ffffff"]){fill:var(--surf)}
+html[data-theme="dark"] .portfolio-theme svg :is([fill="#fcfbf8"],[fill="#fdf6e9"]){fill:var(--surf2)}
+html[data-theme="dark"] .portfolio-theme svg [stroke="#fff"]{stroke:var(--surf)}
+html[data-theme="dark"] .portfolio-theme svg text{fill:var(--dim)}
+html[data-theme="dark"] .portfolio-theme dialog::backdrop{background:rgba(0,0,0,.65)}
+html[data-theme="dark"] .portfolio-theme #toast{background:var(--fg);color:var(--bg);box-shadow:none}

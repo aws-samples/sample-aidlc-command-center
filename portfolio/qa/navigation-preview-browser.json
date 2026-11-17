@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-16T19:33:35.393Z",
+  "preview": "http://127.0.0.1:4580/?preview=navigation#view=intents",
+  "checks": [
+    "The three-link page navigation and header actions are the default, with or without ?preview=navigation.",
+    "Three primary tabs, live portfolio attention count, and the intent table render together; Intents sits under Workspaces.",
+    "Sessions is accessible within Intents, with contextual breadcrumbs and a return to the selected table view.",
+    "The attention action opens the existing filtered list and has its own active state.",
+    "Settings opens the real repository management and multi-provider connection screens.",
+    "The settings menu also holds About the data; outside-click dismissal and keyboard Escape work.",
+    "Workspaces remains a primary destination, and Home offers both portfolio views.",
+    "At 390px and 360px, primary navigation and the settings menu stay visible without page overflow.",
+    "The navigation survives reload unchanged."
+  ],
+  "errors": [],
+  "mutations": [],
+  "screenshots": [
+    "navigation-preview-header.png",
+    "navigation-preview-intents.png",
+    "navigation-preview-settings.png",
+    "navigation-preview-overview.png",
+    "navigation-preview-mobile.png"
+  ]
+}

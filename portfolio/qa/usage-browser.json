@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-11-16T19:33:02.763Z",
+  "target": "http://127.0.0.1:4580",
+  "checks": [
+    "The overview exposes recorded token totals with four-of-seven reporting coverage.",
+    "The lifecycle board includes each intent's recorded input and output usage.",
+    "A visible Tokens card opens exact input/output/cache counters and phase share bars; stage subtotals are labeled.",
+    "Phase, stage, model and agent controls update the breakdown and disclose rounded native values.",
+    "Usage evidence shows the exact receipt inline and opens/downloads its committed audit file.",
+    "The total's evidence includes every contributing stage receipt.",
+    "Completed intent usage uses the workflow total and exposes usage without a recorded stage.",
+    "An intent without usage shows Not recorded instead of fabricated zero counts.",
+    "Token controls, counters, and source evidence fit mobile; the table scrolls within its panel.",
+    "The Learnings bookmark opens the Learnings view alongside token usage.",
+    "No console/runtime errors or data mutations occurred during the usage walkthrough."
+  ],
+  "errors": [],
+  "mutations": [],
+  "passed": true
+}

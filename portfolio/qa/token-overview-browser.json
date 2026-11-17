@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-11-16T19:32:56.718Z",
+  "target": "http://127.0.0.1:4580",
+  "passed": true,
+  "checks": [
+    "Overview shows four token summary cards and an All time selector, with the phase heatmap always visible below.",
+    "The heatmap groups native spaces into three source-qualified workspace roots and preserves unavailable usage.",
+    "Workspace labels open their detail; Tokens by phase opens a heatmap scoped to that project root.",
+    "7, 30, and 90-day ranges update summary and heatmap together, using newly reported counters while the delivery portfolio retains its seven intents.",
+    "Custom dates validate ordering, include both selected days, update real data, and survive reload with the chosen heatmap metric.",
+    "Time range and metric persist across all delivery views and intent drill-down; the heatmap stays visible.",
+    "Exports carry the selected token dates; repository, search, initiative, and workspace scopes keep summary and heatmap aligned.",
+    "Ranges without receipts and empty search results show unavailable counts instead of fabricated zeros.",
+    "Cards, time controls, the date dialog, and the workspace heatmap fit mobile; the matrix scrolls within its panel.",
+    "An intent missing workspace metadata retains its usage in an explicit Workspace not recorded row; no browser errors or data mutations occurred."
+  ],
+  "errors": [],
+  "mutations": []
+}

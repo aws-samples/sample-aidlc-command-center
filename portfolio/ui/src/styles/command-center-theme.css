@@ -1,0 +1,238 @@
+/* Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. */
+/* SPDX-License-Identifier: MIT-0 */
+/*
+ * Portfolio adopts Engineering's visual language.
+ * The tokens below match engineering/ui/src/theme.css. Engineering's stylesheet
+ * and every page, lens, and interaction remain in their original app.
+ */
+html { font-size: 13px; }
+.command-center.portfolio-theme {
+  --bg: #f5f6f8;
+  --surf: #ffffff;
+  --surf2: #f0f2f5;
+  --surf3: #e8ebf0;
+  --line: #e0e3e9;
+  --fg: #1b2130;
+  --dim: #5d6676;
+  --faint: #98a0ad;
+  --run: #1f6fb8;
+  --runbg: #e7f0fa;
+  --wait: #9a5a00;
+  --waitbg: #fcf1df;
+  --ok: #1d7a4a;
+  --okbg: #e4f3ea;
+  --bad: #b53030;
+  --badbg: #fbe8e8;
+  --pur: #6a4bc4;
+  --bar: #4d7fb3;
+  --bar2: #a9c0da;
+  --shadow: 0 1px 2px rgba(20,30,50,.06);
+  --ink: var(--fg);
+  --muted: var(--dim);
+  --canvas: var(--bg);
+  --teal: var(--run);
+  --teal-soft: var(--runbg);
+  --blue: var(--run);
+  --amber: var(--wait);
+  --surface-muted: var(--surf2);
+  --success: var(--ok);
+  --success-bg: var(--okbg);
+  --warning-bg: var(--waitbg);
+  --purple: var(--pur);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font: 1rem/1.5 var(--font);
+  color: var(--fg);
+  background: var(--bg);
+}
+.portfolio-theme :is(button,input,select,textarea) { font-family: var(--font); }
+.command-center.portfolio-theme :is(.app-header,.card,.stat,.v-panel,.portfolio-controls,.portfolio-view-controls,.token-summary-panel,.token-phase-panel) {
+  background: var(--surf);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+.command-center.portfolio-theme .app-header {
+  min-height: 68px;
+  gap: 22px;
+  padding: 12px 28px;
+}
+.command-center.portfolio-theme .brand {
+  color: var(--fg);
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+}
+.command-center.portfolio-theme .brand-mark {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  border-radius: 9px;
+  background: linear-gradient(135deg,var(--run),var(--pur));
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.command-center.portfolio-theme .brand small {
+  font-size: .8rem;
+  color: var(--dim);
+  line-height: 1.1;
+  letter-spacing: normal;
+}
+.command-center.portfolio-theme #nav { gap: 4px; }
+.command-center.portfolio-theme .nav-item {
+  padding: 8px 13px;
+  border-radius: 7px;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--dim);
+}
+.command-center.portfolio-theme .nav-item:is(.active,:hover) {
+  background: var(--surf2);
+  color: var(--fg);
+}
+.command-center.portfolio-theme .engineering-link { margin-left: 6px; color: var(--run); }
+.command-center.portfolio-theme .topbar {
+  min-height: 41px;
+  padding-inline: 28px;
+  background: var(--bg);
+}
+.command-center.portfolio-theme .breadcrumbs { font-size: 1rem; color: var(--dim); }
+.command-center.portfolio-theme .breadcrumbs strong { color: var(--fg); }
+.command-center.portfolio-theme #content { padding: 18px 28px; }
+.command-center.portfolio-theme h1 {
+  font-size: 1.35rem;
+  line-height: 1.5;
+  letter-spacing: normal;
+  font-weight: 700;
+}
+.command-center.portfolio-theme h2 { color: var(--fg); font-size: 1.08rem; font-weight: 650; letter-spacing: normal; }
+.command-center.portfolio-theme h3 { color: var(--fg); font-size: 1rem; font-weight: 600; letter-spacing: normal; }
+.command-center.portfolio-theme .subtitle { color: var(--dim); font-size: 1rem; }
+.command-center.portfolio-theme :is(.primary,.secondary,.ghost) {
+  font-size: 1rem;
+  font-weight: 400;
+  padding: 6px 14px;
+  border-radius: 7px;
+}
+.command-center.portfolio-theme .primary { background: var(--run); border-color: var(--run); color: #fff; }
+.command-center.portfolio-theme :is(.secondary,.icon-button) { border-color: var(--line); color: var(--fg); background: var(--surf); }
+.command-center.portfolio-theme .ghost { color: var(--run); }
+.command-center.portfolio-theme :is(button,a,input,select,textarea,summary):focus-visible { outline-color: var(--run); }
+.command-center.portfolio-theme :is(.field input,.field select,.field textarea,.token-range-control select) {
+  color: var(--fg);
+  background: var(--surf2);
+  border-color: var(--line);
+  border-radius: 6px;
+  font-size: 1rem;
+}
+.command-center.portfolio-theme .field label { color: var(--dim); font-size: .85rem; }
+.command-center.portfolio-theme :is(input,textarea)::placeholder { color: var(--faint); }
+.command-center.portfolio-theme :is(.card-head,.card-body) { padding-inline: 12px; }
+.command-center.portfolio-theme :is(.card-head p,.row-meta,.help,.data-explanation,.guide-list,.v-legend-item,.v-tile-subtitle,.v-tile-stage,.v-repository-head p) { color: var(--dim); }
+.command-center.portfolio-theme :is(.row-title,.v-intent-tile h4,.v-legend-item strong,.phase-text) { color: var(--fg); }
+.command-center.portfolio-theme :is(.row-title,.v-intent-tile h4) { font-size: 1.08rem; font-weight: 600; }
+.command-center.portfolio-theme .stat-number { font-size: 1.8rem; font-weight: 600; letter-spacing: normal; color: var(--fg); }
+.command-center.portfolio-theme .stat-caption { color: var(--dim); }
+.command-center.portfolio-theme th {
+  color: var(--dim);
+  background: var(--surf2);
+  border-color: var(--line);
+  font-size: .74rem;
+  letter-spacing: .06em;
+}
+.command-center.portfolio-theme td { color: var(--fg); border-color: var(--line); font-size: 1rem; }
+.command-center.portfolio-theme :is(.tag,.count,.v-status) {
+  border-radius: 10px;
+  font-size: .8rem;
+  font-weight: 400;
+  padding: 1px 8px;
+}
+.command-center.portfolio-theme .tag.blue { color: var(--run); background: var(--runbg); border-color: var(--runbg); }
+.command-center.portfolio-theme .tag.green { color: var(--ok); background: var(--okbg); border-color: var(--okbg); }
+.command-center.portfolio-theme .tag.amber { color: var(--wait); background: var(--waitbg); border-color: var(--waitbg); }
+.command-center.portfolio-theme .tag.red { color: var(--bad); background: var(--badbg); border-color: var(--badbg); }
+.command-center.portfolio-theme .tag.gray { color: var(--dim); background: var(--surf2); border-color: var(--line); }
+.command-center.portfolio-theme .portfolio-workspace {
+  --v-blue: var(--run);
+  --v-amber: var(--wait);
+  --v-red: var(--bad);
+  --v-green: var(--ok);
+  --v-purple: var(--pur);
+  --v-gray: var(--faint);
+  --v-border: var(--line);
+  --v-muted: var(--dim);
+  color: var(--fg);
+}
+.portfolio-theme .v-in_progress { --state-soft: var(--runbg); }
+.portfolio-theme .v-awaiting_approval { --state-soft: var(--waitbg); }
+.portfolio-theme .v-blocked { --state-soft: var(--badbg); }
+.portfolio-theme .v-completed { --state-soft: var(--okbg); }
+.portfolio-theme :is(.v-parked,.v-archived) { --state-soft: var(--surf2); }
+.command-center.portfolio-theme :is(.v-intent-tile,.v-lane,.v-repository) { border-color: var(--line); }
+.command-center.portfolio-theme .v-intent-tile {
+  padding: 12px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.command-center.portfolio-theme .v-intent-tile:hover { border-color: var(--run); }
+.command-center.portfolio-theme :is(.v-repository,.v-lane) { background: var(--surf2); }
+.command-center.portfolio-theme :is(.v-phase-number,.v-repo-icon) { color: var(--dim); background: var(--surf3); }
+.command-center.portfolio-theme :is(.v-tile-bottom,.v-chart-note,.portfolio-result-count,.v-panel-title>span) { color: var(--dim); }
+.command-center.portfolio-theme .v-phase-strip .v-phase-completed { background: var(--ok); }
+.command-center.portfolio-theme .v-phase-strip .v-phase-underway { background: var(--run); }
+.command-center.portfolio-theme .portfolio-view-switch { gap: 2px; }
+.command-center.portfolio-theme .portfolio-view-switch>a {
+  color: var(--dim);
+  font-size: 1rem;
+  padding: 10px 13px;
+}
+.command-center.portfolio-theme .portfolio-view-switch>a[aria-current="page"] {
+  color: var(--fg);
+  border-bottom-color: var(--run);
+  background: var(--surf);
+  font-weight: 600;
+}
+.command-center.portfolio-theme .portfolio-view-description { color: var(--dim); font-size: .88rem; }
+.command-center.portfolio-theme .portfolio-focus:is(:hover,.is-active) { color: var(--wait); background: var(--waitbg); border-color: var(--wait); }
+.command-center.portfolio-theme :is(.token-counter-label,.token-range-control label,.token-summary-cards small,.token-summary-cards p,.token-panel-footer,.token-overview-heading p) { color: var(--dim); }
+.command-center.portfolio-theme :is(.token-summary-cards article,.token-phase-bars>div) { border-color: var(--line); background: var(--surf); border-radius: 8px; }
+.command-center.portfolio-theme .token-summary-cards article>strong {
+  color: var(--fg);
+  font-size: 1.8rem;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.command-center.portfolio-theme .token-summary-cards .token-primary-counter { background: var(--runbg); }
+.command-center.portfolio-theme .token-summary-cards .token-primary-counter>strong { color: var(--run); }
+.command-center.portfolio-theme .token-bar-fill { fill: var(--bar); }
+.command-center.portfolio-theme :is(.token-summary-cards p,.token-panel-footer) { border-color: var(--line); }
+.command-center.portfolio-theme .heat-1 { color: var(--run); background: var(--runbg); }
+.command-center.portfolio-theme .heat-2 { color: var(--fg); background: var(--bar2); }
+.command-center.portfolio-theme .heat-3 { color: #fff; background: var(--bar); }
+.command-center.portfolio-theme .heat-4 { color: #fff; background: var(--run); }
+.command-center.portfolio-theme.navigation-preview .preview-attention {
+  color: var(--wait);
+  background: var(--waitbg);
+  border-color: var(--wait);
+  border-radius: 12px;
+  font-size: .98rem;
+  padding: 5px 13px;
+}
+.command-center.portfolio-theme.navigation-preview .preview-attention strong { background: transparent; font-size: inherit; }
+.command-center.portfolio-theme.navigation-preview .preview-menu>summary { color: var(--dim); border-color: var(--line); border-radius: 8px; }
+.command-center.portfolio-theme.navigation-preview .preview-menu-panel { border-color: var(--line); }
+.command-center.portfolio-theme.navigation-preview .preview-menu-panel a { color: var(--fg); }
+.command-center.portfolio-theme.navigation-preview .preview-menu-panel small { color: var(--dim); }
+@media (max-width: 1120px) {
+  .command-center.portfolio-theme .app-header { padding: 12px 20px 9px; gap: 12px; }
+}
+@media (max-width: 700px) {
+  .command-center.portfolio-theme .app-header { padding: 12px 14px 6px; gap: 9px 8px; }
+  .command-center.portfolio-theme .brand { font-size: 15px; }
+  .command-center.portfolio-theme .brand small { font-size: 10px; }
+  .command-center.portfolio-theme .brand-mark { width: 32px; height: 32px; flex-basis: 32px; }
+  .command-center.portfolio-theme #content { padding: 16px 14px; }
+  .command-center.portfolio-theme .topbar { padding-inline: 14px; }
+  .command-center.portfolio-theme .nav-item { font-size: 11px; padding: 8px 7px; }
+  .command-center.portfolio-theme .engineering-link { margin-left: 0; }
+}

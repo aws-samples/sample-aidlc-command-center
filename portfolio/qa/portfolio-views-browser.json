@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-11-16T19:33:07.256Z",
+  "passed": 13,
+  "checks": [
+    "Portfolio home is the unified workspace, with two permanent view links and seven intents summarized in the default map.",
+    "The repository selection persists between map and board.",
+    "Search applies to the same intents in both views and filtered counts remain explicit.",
+    "Attention filtering persists when switching between map and board.",
+    "Intent drill-down returns to the same layout, repository, search, and attention filter.",
+    "Returning from another page retains context, reload preserves the URL state, and Home keeps the chosen layout and filters until they are cleared.",
+    "The board preserves recorded phase, completion, blocking, and stale-audit semantics with shared attention filtering.",
+    "Empty search results are consistent across layouts and can be cleared from the common toolbar.",
+    "View links work from the keyboard and retain focus after navigation.",
+    "Earlier visual-option bookmarks open the corresponding view; an unknown layout falls back to the map.",
+    "Both layouts and the shared toolbar fit mobile; the wider board scrolls within its own panel.",
+    "Every layout uses all pages of the selected portfolio, including intents beyond the first twenty.",
+    "No browser runtime, console, or content-security-policy errors."
+  ],
+  "errors": [],
+  "data": "Existing local demonstration audits; pagination uses a controlled 22-intent response."
+}

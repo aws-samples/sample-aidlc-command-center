@@ -1,0 +1,76 @@
+/* Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. */
+/* SPDX-License-Identifier: MIT-0 */
+.token-overview { margin: 20px 0 28px; display: grid; gap: 16px; }
+.token-summary-panel, .token-phase-panel { border: 1px solid #dce3ee; border-radius: 9px; background: #fff; min-width: 0; overflow: hidden; }
+.token-overview-heading, .token-heatmap-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 19px 22px; }
+.token-overview-heading h2, .token-heatmap-heading h3 { color: #364b67; font-size: 16px; font-weight: 650; }
+.token-overview-heading p, .token-heatmap-heading p { color: #74849a; font-size: 11px; line-height: 1.7; margin-top: 5px; }
+.token-overview-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.token-range-control { display: flex; align-items: center; gap: 8px; }
+.token-range-control label { color: #74849a; font-size: 11px; white-space: nowrap; }
+.token-range-control select { width: auto; min-width: 130px; padding: 7px 25px 7px 10px; font-size: 11px; border-color: #dce4ef; }
+.token-range-control .delivery-text-button { font-size: 11px; }
+.token-summary-cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0 22px 18px; }
+.token-summary-cards article { border: 1px solid #dde5ef; border-radius: 7px; padding: 18px; background: #fafbfd; }
+.token-summary-cards .token-primary-counter { background: #f4f8fd; border-color: #cfdeee; }
+.token-counter-label { display: flex; align-items: center; justify-content: space-between; color: #697e99; font-size: 12px; }
+.token-counter-symbol { color: #6494c0; font-size: 16px; }
+.token-summary-cards article > strong { display: block; color: #4e6685; font-size: 34px; line-height: 1.2; letter-spacing: -.8px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 13px 0 5px; }
+.token-summary-cards .token-primary-counter > strong { color: #2f75b5; }
+.token-summary-cards small { display: block; color: #72829a; font-size: 11px; }
+.token-summary-cards p { font-size: 10px; color: #7a8ba1; border-top: 1px solid #e0e7f0; margin-top: 16px; padding-top: 10px; line-height: 1.7; }
+.token-panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; padding: 12px 22px; border-top: 1px solid #e5ebf3; color: #7a8ba1; font-size: 10px; line-height: 1.7; }
+.token-comparison-note { padding: 0 22px 14px; color: #8c724b; font-size: 11px; line-height: 1.7; }
+.token-metric-switch { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.token-metric-switch button { border: 1px solid #dce4ef; border-radius: 20px; padding: 5px 10px; font-size: 11px; color: #6f8097; background: #fff; }
+.token-metric-switch button.selected { color: #2675b7; background: #e9f2fb; border-color: #6ba0d0; }
+.token-phase-summary { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin: 0 22px 18px; }
+.token-phase-summary p { color: #6f829d; font-size: 12px; }
+.token-phase-summary strong { color: #557092; font-weight: 600; }
+.token-heat-legend { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #7a8b9f; white-space: nowrap; }
+.token-heat-legend > span { display: inline-block; width: 14px; height: 9px; border-radius: 2px; }
+.token-phase-bars { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 12px; margin: 0 22px 23px; }
+.token-phase-bars > div { min-width: 0; padding: 12px 13px; border: 1px solid #e1e8f1; border-radius: 6px; background: #fcfdff; }
+.token-phase-bars span { display: block; font-size: 10px; color: #788da7; }
+.token-phase-bars strong { display: block; color: #4c6c91; font-size: 21px; font-weight: 550; margin: 7px 0 10px; font-variant-numeric: tabular-nums; }
+.token-phase-bars svg { width: 100%; height: 4px; display: block; }
+.token-bar-track { fill: #eef2f7; }
+.token-bar-fill { fill: #5993c8; }
+.token-heatmap { min-width: 880px; table-layout: fixed; border-spacing: 0; }
+.command-center .token-heatmap th, .command-center .token-heatmap td { padding: 10px 8px; font-size: 10px; }
+.token-heatmap thead th { text-align: center; }
+.command-center .token-heatmap th:first-child { width: 235px; padding-left: 22px; text-align: left; }
+.token-heatmap tbody th { letter-spacing: 0; text-transform: none; border-bottom: 1px solid #e6ecf3; font-weight: 550; }
+.token-heatmap tbody th > a, .token-heatmap tbody th > strong { font-size: 12px; }
+.token-heatmap tbody th small { display: block; color: #8192a8; font-size: 10px; font-weight: 450; margin-top: 4px; overflow-wrap: anywhere; }
+.token-heat-cell { display: block; border-radius: 5px; text-align: center; font-size: 11px; font-weight: 550; padding: 11px 4px; font-variant-numeric: tabular-nums; }
+.token-heat-cell.heat-missing { background: #f7f9fc; color: #9aa9bd; border: 1px dashed #e4eaf3; }
+.heat-0 { background: #f5f8fc; color: #7b8da6; }
+.heat-1 { background: #e6f0fa; color: #4f7497; }
+.heat-2 { background: #bed8ef; color: #3b6a95; }
+.heat-3 { background: #80b2db; color: #244f77; }
+.heat-4 { background: #4387c0; color: #fff; }
+.token-empty-option { color: #7d8fa7; padding: 22px; font-size: 12px; }
+@media(max-width:1050px) {
+  .token-overview-heading { align-items: start; flex-wrap: wrap; }
+  .token-phase-bars { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+  .token-overview-heading, .token-heatmap-heading { padding: 16px; flex-wrap: wrap; }
+  .token-overview-actions { width: 100%; gap: 10px; }
+  .token-range-control { flex-wrap: wrap; }
+  .token-range-control select { min-width: 130px; }
+  .token-summary-cards { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0 16px 16px; gap: 8px; }
+  .token-summary-cards article { padding: 13px; }
+  .token-counter-label { font-size: 11px; }
+  .token-summary-cards article > strong { font-size: 28px; }
+  .token-summary-cards small { font-size: 10px; line-height: 1.6; }
+  .token-summary-cards p { margin-top: 12px; padding-top: 8px; font-size: 9px; }
+  .token-panel-footer { padding: 12px 16px; }
+  .token-comparison-note { padding: 0 16px 14px; }
+  .token-phase-summary { margin: 0 16px 15px; flex-wrap: wrap; gap: 10px; }
+  .token-phase-bars { margin: 0 16px 18px; gap: 7px; }
+  .token-phase-bars > div { padding: 10px 8px; }
+  .token-phase-bars span { font-size: 9px; }
+  .token-phase-bars strong { font-size: 18px; }
+}
