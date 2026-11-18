@@ -12,8 +12,8 @@
   <a href="#quickstart">Quickstart</a> · <a href="engineering/docs/guide.md">Engineering</a> · <a href="portfolio/README.md">Portfolio</a> · <a href="docs/README.md">Docs</a>
 </p>
 
-<p align="center"><a href="docs/media/command-center-overview.mp4"><img src="docs/images/command-center-tour.png" alt="Watch the Command Center overview" width="100%" /></a></p>
-<p align="center"><a href="docs/media/command-center-overview.mp4"><strong>Watch the 60-second overview</strong></a></p>
+<p align="center"><a href="https://github.com/user-attachments/assets/76aa47d5-4119-4e41-bae4-591ef3a0b3ab"><img src="docs/images/command-center-tour.png" alt="Watch the Command Center overview" width="100%" /></a></p>
+<p align="center"><a href="https://github.com/user-attachments/assets/76aa47d5-4119-4e41-bae4-591ef3a0b3ab"><strong>Watch the 60-second overview</strong></a></p>
 
 <table>
   <tr>
