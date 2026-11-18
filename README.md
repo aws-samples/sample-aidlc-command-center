@@ -1,9 +1,32 @@
-# AI-DLC Command Center
+<p align="center"><img src="portfolio/ui/favicon.svg" alt="" width="64" height="64" /></p>
+<h1 align="center">AI-DLC Command Center</h1>
+<p align="center">AI-DLC Command Center is a local web dashboard for browsing AI-DLC state, audit logs, memory, and knowledge in Git workspaces.</p>
 
-AI-DLC Command Center is a local web dashboard for browsing AI-DLC state, audit logs, memory, and knowledge in Git workspaces.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT--0-7047c8" alt="MIT-0 license" /></a>
+  <a href="https://bun.com/docs/installation"><img src="https://img.shields.io/badge/Bun-1.4.0-24292f" alt="Bun 1.4.0" /></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-Guides-246fba" alt="Documentation" /></a>
+</p>
 
-- **Engineering view:** inspect a workspace's current stage, audit history, decisions, and open questions.
-- **Portfolio view:** follow committed delivery and learnings across repositories.
+<p align="center">
+  <a href="#quickstart">Quickstart</a> · <a href="engineering/docs/guide.md">Engineering</a> · <a href="portfolio/README.md">Portfolio</a> · <a href="docs/README.md">Docs</a>
+</p>
+
+<p align="center"><a href="docs/media/command-center-overview.mp4"><img src="docs/images/command-center-tour.png" alt="Watch the Command Center overview" width="100%" /></a></p>
+<p align="center"><a href="docs/media/command-center-overview.mp4"><strong>Watch the 60-second overview</strong></a></p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <p><strong>Engineering view:</strong> inspect a workspace's current stage, audit history, decisions, and open questions.</p>
+      <a href="engineering/docs/guide.md"><img src="docs/images/engineering-preview.png" alt="Engineering view" width="100%" /></a>
+    </td>
+    <td width="50%" valign="top">
+      <p><strong>Portfolio view:</strong> follow committed delivery and learnings across repositories.</p>
+      <a href="portfolio/README.md"><img src="docs/images/portfolio-preview.png" alt="Portfolio view" width="100%" /></a>
+    </td>
+  </tr>
+</table>
 
 Both views use React and build automatically at launch. Command Center does not call AI models; displayed model names come from workflow records. The local-workspace setup makes no AWS service calls.
 
