@@ -33,7 +33,9 @@ jobs:
       - name: Assemble video page
         run: |
           mkdir -p _site/overview-video _site/assets
-          cp site/overview-video/index.html _site/overview-video/index.html
+          video_revision=$(git hash-object docs/media/command-center-overview.mp4)
+          sed "s/command-center-overview[.]mp4/command-center-overview.mp4?v=${video_revision}/g" \
+            site/overview-video/index.html > _site/overview-video/index.html
           cp docs/images/command-center-tour.png _site/assets/command-center-tour.png
           cp docs/media/command-center-overview.mp4 _site/assets/command-center-overview.mp4
           cp portfolio/ui/favicon.svg _site/assets/favicon.svg
