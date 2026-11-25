@@ -6,6 +6,8 @@ import { csv, fail } from "./util.ts";
 import { attentionFilePage, readAttentionFile } from "./attention-files.ts";
 import { providerEvidenceUrl } from "./provider-git.ts";
 import { tokenWindow } from "./usage.ts";
+import { exportPortfolioLearnings } from "./learnings-export.ts";
+import { learningsDownload } from "../../shared/learnings-export.ts";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
@@ -13,6 +15,15 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 export async function repositoryRequest(req: Request, url: URL, principal: Principal, service: RepositoryService): Promise<Response | null> {
   const { store } = service, path = url.pathname, p = url.searchParams;
   if (req.method === "GET") {
+    if (path === "/api/leadership/learnings/export") {
+      const format = p.get("format") ?? "markdown";
+      if (format !== "markdown" && format !== "json") fail("invalid_format", "Choose Markdown or JSON.");
+      return learningsDownload(await exportPortfolioLearnings(store, principal, {
+        workspace: p.get("workspace") ?? undefined, initiative: p.get("initiative") ?? undefined, space: p.get("space") ?? undefined,
+        q: p.get("q") ?? undefined, stage: p.get("stage") ?? undefined, kind: p.get("kind") ?? undefined,
+        category: p.get("category") ?? undefined, cellWorkspace: p.get("cellWorkspace") ?? undefined, cellStage: p.get("cellStage") ?? undefined,
+      }, req.signal), format);
+    }
     if (path === "/api/leadership/learnings") return json(store.learnings(principal, {
       workspace: p.get("workspace") ?? undefined, initiative: p.get("initiative") ?? undefined, space: p.get("space") ?? undefined,
       q: p.get("q") ?? undefined, stage: p.get("stage") ?? undefined, kind: p.get("kind") ?? undefined,

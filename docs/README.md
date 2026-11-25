@@ -37,6 +37,7 @@ Shared docs live in `docs/`; each view's docs live in `engineering/docs/` and `p
 | [Attention evidence](../portfolio/docs/attention.md) | Reasons, owners, next steps, and the files behind blockers and decisions. |
 | [Token usage](../portfolio/docs/token-usage.md) | Recorded counters, time ranges, missing values, and local versus published usage. |
 | [Learnings](../portfolio/docs/learnings.md) | Saved rules, practices, agent notes, source evidence, and heatmaps. |
+| [Export learnings](learnings-export.md) | Download Markdown or JSON across intents from either view. |
 | [Architecture](../portfolio/docs/architecture.md) | Components, synchronization, data model, storage, and access. |
 | [Operations and API](../portfolio/docs/technical-reference.md) | Commands, endpoints, limits, and verification. |
 | [Source compatibility](../portfolio/docs/compatibility.md) · [Acceptance checks](../portfolio/docs/acceptance.md) | Tested scope and remaining integration work. |

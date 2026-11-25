@@ -1,7 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: MIT-0
-import { parseLearnings } from "../../engineering/server/parse/learnings.ts";
-import { parseStageMemory } from "../../engineering/server/parse/memory.ts";
+import { parseLearningFile } from "../../engineering/server/parse/learning-file.ts";
+export { parseLearningFile } from "../../engineering/server/parse/learning-file.ts";
 import type { AuditRepository } from "./committed-audits.ts";
 import { spaceContext, type CommittedSpace, type GitTreeFile, type SpaceContext, type SpaceIntent } from "./committed-spaces.ts";
 import { gitBytes } from "./git-reader.ts";
@@ -26,52 +26,7 @@ export interface CommittedLearnings {
   files: Array<{ path: string; workspaceId: string; spaceId: string; intentId: string | null; entries: number }>;
   issues: LearningIssue[];
 }
-type ParsedEntry = Pick<CommittedLearning, "kind" | "category" | "stage" | "cid" | "learnedOn"> & { text: string; line: number };
-const noteCategories = {
-  interpretations: "interpretation", deviations: "deviation", tradeoffs: "tradeoff", openQuestions: "open_question"
-} as const;
 const MAX_FILE_BYTES = 2 * 1024 * 1024, MAX_REPOSITORY_BYTES = 16 * 1024 * 1024;
-
-/** Use Engineering's parsers. The additional fields locate their entries in Git. */
-export function parseLearningFile(text: string, scope: CommittedLearning["scope"], stage: string | null): ParsedEntry[] {
-  const entries: ParsedEntry[] = [], lines = text.split("\n");
-  let heading = "", practice: "mandated" | "forbidden" | null = null;
-  for (let index = 0; index < lines.length; index++) {
-    const line = lines[index], trimmed = line.trim(), lineNumber = index + 1;
-    if (scope !== "stage") {
-      for (const rule of parseLearnings({ memory: line })) entries.push({
-        kind: "rule", category: "rule", text: rule.text, stage: rule.stage,
-        cid: rule.cid, learnedOn: rule.date, line: lineNumber
-      });
-      // Engineering counts practices in team.md and project.md, not org.md.
-      if (scope === "team" || scope === "project") {
-        const h = /^##\s+(.*)$/.exec(trimmed);
-        if (h) {
-          const title = h[1].toLowerCase();
-          practice = title.startsWith("mandated") ? "mandated" : title.startsWith("forbidden") ? "forbidden" : null;
-        }
-        if (/^---/.test(trimmed)) practice = null;
-        if (practice && (/^(never|always)\b/i.test(trimmed) || trimmed.startsWith("- "))) entries.push({
-          kind: "practice", category: practice, text: trimmed.replace(/^- /, ""),
-          stage: null, cid: null, learnedOn: null, line: lineNumber
-        });
-      }
-    } else {
-      if (/^##\s+/.test(line)) heading = line;
-      // Feed the original heading and line through the same parser rather than
-      // classifying the note's prose or interpreting its meaning.
-      if (!/^- /.test(line)) continue;
-      const notes = parseStageMemory(`${heading}\n${line}`);
-      for (const key of Object.keys(noteCategories) as Array<keyof typeof noteCategories>) {
-        for (const text of notes[key]) entries.push({
-          kind: "note", category: noteCategories[key], text, stage,
-          cid: null, learnedOn: null, line: lineNumber
-        });
-      }
-    }
-  }
-  return entries;
-}
 
 /** Read only the native memory files that Engineering's Learnings lens uses. */
 export async function readCommittedLearnings(cache: string, repository: AuditRepository, head: string,

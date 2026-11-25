@@ -1,5 +1,7 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: MIT-0
+import { redactText } from "../../shared/redaction.ts";
+export { safeDocument } from "../../shared/redaction.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, constants, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, parse, resolve } from "node:path";
@@ -80,22 +82,8 @@ export const readJSON = <T>(path: string): T => JSON.parse(readFileSync(path, "u
 export function label(value: string, max = 180): string {
   return value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "").slice(0, max);
 }
-function redactText(value: string): string {
-  return value
-    .replace(/"((?:password|secret|token|(?:access|refresh|id)[_-]?token|api[_-]?key))"(\s*:\s*)"(?:\\.|[^"\\])*"/gi, '"$1"$2"[redacted]"')
-    .replace(/(?:AKIA|ASIA)[A-Z0-9]{16}/g, "[redacted]")
-    .replace(/(?:gh[pousr]_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{16,}|Bearer\s+\S+)/gi, "[redacted]")
-    .replace(/\b(?:password|secret|token|api[_-]?key)\s*[:=]\s*\S+/gi, "[redacted]")
-    .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "[redacted]");
-}
 export function safeText(value: string, max = 512): string {
   return redactText(label(value, max));
-}
-export function safeDocument(value: string): string {
-  // Keep line numbers and indentation intact in committed-file previews.
-  return value.replace(/\r\n/g, "\n").split("\n").map(line =>
-    redactText(line.replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ""))
-  ).join("\n");
 }
 export function safePath(value: string): string {
   let s = value.replace(/\\/g, "/").replace(/^<project-dir>\//, "");

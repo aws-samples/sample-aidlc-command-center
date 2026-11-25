@@ -1,0 +1,31 @@
+/* Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ * SPDX-License-Identifier: MIT-0 */
+.learnings-export-control{--export-accent:#1f6fb8;--export-on-accent:#fff;position:relative;flex:none;font-size:.95rem}
+[data-theme="dark"] .learnings-export-control{--export-accent:#62b4f0;--export-on-accent:#0e1014}
+.learnings-export-control>summary{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid var(--export-accent);border-radius:7px;padding:10px 16px;min-height:40px;list-style:none;background:var(--export-accent);color:var(--export-on-accent);font-weight:600}
+.learnings-export-control>summary::-webkit-details-marker{display:none}
+.learnings-export-control>summary:hover,.learnings-export-panel .learnings-export-download:hover:not(:disabled){filter:brightness(.9)}
+.learnings-export-control>summary:focus-visible,.learnings-export-panel :focus-visible{outline:2px solid var(--export-accent);outline-offset:3px}
+.learnings-export-control svg{flex:none}
+.learnings-export-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:15;width:300px;max-width:calc(100vw - 48px);box-sizing:border-box;padding:16px;border:1px solid var(--line,var(--border,#adb5bd));border-radius:10px;background:var(--surf,var(--surface,#fff));color:var(--fg,var(--text,#17212b));box-shadow:0 8px 28px #0003;display:flex;flex-direction:column;gap:8px}
+.learnings-export-panel label{font-weight:600}
+.learnings-export-panel select{width:100%;box-sizing:border-box;font:inherit;padding:7px;border:1px solid var(--line,var(--border,#adb5bd));border-radius:6px;color:inherit;background:inherit}
+.learnings-export-panel p{margin:0 0 6px;font-size:.85rem;line-height:1.45}
+.learnings-export-panel button{font:inherit;padding:8px 12px;border:1px solid var(--line,var(--border,#adb5bd));border-radius:6px;cursor:pointer;color:inherit;background:var(--surf2,var(--surface-2,#f2f4f7))}
+.learnings-export-panel .learnings-export-download{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;background:var(--export-accent);border-color:var(--export-accent);color:var(--export-on-accent);font-weight:600}
+.learnings-export-panel :disabled{opacity:.65;cursor:wait}
+.learnings-export-panel [role=alert]{color:var(--bad,#b42318)}
+.learnings-export-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.learnings-export-title button{padding:0 6px;border:0;background:none;font-size:1.25rem}
+.learnings-export-scope{font-size:.9rem;margin-top:4px}
+.learnings-export-scopes{display:grid;gap:8px;border:0;padding:0;margin:4px 0;min-width:0}
+.learnings-export-scopes legend{padding:0;margin-bottom:8px;font-weight:600}
+.learnings-export-panel .learnings-export-option{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:400}
+.learnings-export-option:has(:checked){background:var(--runbg);border-color:var(--export-accent)}
+.learnings-export-option input{flex:none;width:16px;height:16px;margin:2px 0 0;padding:0;accent-color:var(--export-accent)}
+.learnings-export-option strong{display:block;font-size:.9rem}
+.learnings-export-option-description{display:block;margin-top:4px;font-size:.85rem;line-height:1.45;color:var(--dim)}
+.learnings-export-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap;padding:16px;border:1px solid var(--line);border-left:4px solid var(--run);border-radius:8px;background:var(--runbg)}
+.learnings-export-banner h3{margin:0 0 4px;font-size:1.05rem}
+.learnings-export-banner p{margin:0;color:var(--dim);font-size:.92rem;max-width:64ch}
+@media(max-width:600px){.learnings-export-panel{position:fixed;left:16px;right:16px;top:120px;width:auto;max-width:none;max-height:calc(100dvh - 140px);overflow:auto;z-index:30}}

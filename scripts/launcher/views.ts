@@ -97,8 +97,8 @@ export async function buildEngineering(root: string, uiDir: string, portfolioUrl
  */
 export async function buildPortfolio(root: string, uiDir: string, run: RunCommand, log: (text: string) => void) {
   const portfolio = join(root, "portfolio");
-  // The stylesheets live under ui/src now, so ui/ is the whole interface.
-  const sources = [join(portfolio, "ui")];
+  // Portfolio also imports the shared export control from Engineering.
+  const sources = [join(portfolio, "ui"), join(root, "engineering/ui/src/components")];
   const files = sources.flatMap(dir => Array.from(new Bun.Glob("**/*").scanSync({ cwd: dir, onlyFiles: true, dot: true }))
     .filter(path => !path.startsWith("dist/") && !path.startsWith("node_modules/")).map(path => join(dir, path))).sort();
   const fingerprint = digest(JSON.stringify([Bun.version, readFileSync(join(root, "bun.lock"), "utf8"),

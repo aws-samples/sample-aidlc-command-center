@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { fmtTime, phaseName } from "../format";
 import { clip, inScope, lensVersion, useLens, type XLensProps } from "./common";
 import { inline } from "./markdown";
+import { LearningsExportControl } from "../components/LearningsExport";
+import { exportResponse, q } from "../api";
 
 interface Rule { stage: string; cid: string; date: string | null; text: string; file: string }
 interface Memory { interpretations: string[]; deviations: string[]; tradeoffs: string[]; openQuestions: string[] }
@@ -45,6 +47,17 @@ export function Learnings({ model: m, ws, filter }: XLensProps) {
 
   return (
     <div data-loaded="">
+      <section className="learnings-export-banner" aria-label="Export workspace learnings">
+        <div>
+          <h3>Reuse learnings across projects</h3>
+          <p>Download learnings from every intent in this workspace in one file for your agent or team.</p>
+        </div>
+        <LearningsExportControl request={exportResponse} scopes={[{
+          id: "workspace", label: "All intents in this workspace",
+          description: "Includes local changes and shared memory. Phase and unit filters do not limit the export.",
+          url: `/api/learnings/export?${q({ ws })}`,
+        }]} />
+      </section>
       <div className="kpis">
         <div className="kpi" title="Lines tagged <!-- cid:<stage>:<id> --> in the space's memory files"><span className="s">Rules learned</span><span className="v pur">{data.rules.length}</span><span className="s">{layer("project.md")} project · {layer("team.md")} team · {layer("org.md")} org</span></div>
         <div className="kpi" title={practicesSrc}><span className="s">Practices affirmed</span><span className="v">{mand} / {forb}</span><span className="s">mandated / forbidden in team.md + project.md</span></div>

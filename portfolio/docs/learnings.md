@@ -22,6 +22,14 @@ Scan the list on the left and select an entry to read its original wording, work
 
 ![An agent tradeoff with its original memory entry and committed file.](images/portfolio-learning-evidence.png)
 
+## Export learnings
+
+Choose **Export learnings** in the blue export area to download Markdown or JSON. Under **What to export**, choose **All connected workspaces** to include every intent you can access, or **Current filtered results** to apply the workspace, initiative, search, category, and heatmap filters across all results pages.
+
+Dropdown filters apply immediately. Use **Apply** or Enter for search text. The export panel lists the filters included in **Current filtered results**.
+
+The file includes original text, intent or shared context, source paths and lines, commits, and collection issues. Engineering offers the same formats for all intents in one local workspace. See [Export learnings](../../docs/learnings-export.md) for scope, completeness, and the JSON contract.
+
 ## Explore the heatmap
 
 **Workspace × stage** shows entry counts across the portfolio. The category tabs also control the heatmap: choose rules, practices, all agent notes, or a particular note type such as tradeoffs.
@@ -73,4 +81,4 @@ The bundled demo includes **9 rules, 20 agent notes, and 10 practices** across t
 - List responses contain up to 50 entries. Unusually long entries are marked as shortened after 16,000 characters; their full file remains downloadable. Existing source redaction applies to displayed text and downloads.
 - The current repository projection stores the collected entries. A reader-version change causes previously connected repositories to collect memory on their next sync, even if their Git head has not changed.
 
-The Engineering application and its Learnings lens remain unchanged.
+Engineering also offers workspace-wide downloads from its Learnings lens.
