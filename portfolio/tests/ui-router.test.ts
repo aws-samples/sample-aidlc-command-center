@@ -66,3 +66,17 @@ test("href drops empty values and round-trips through paramsOf", () => {
   expect(params.get("view")).toBe("intent");
   expect(params.get("id")).toBe("abc");
 });
+
+// Every anchor in the UI takes its href from href(). Semgrep's react-href-var
+// rule flags those anchors because a javascript: URI in a variable href runs
+// script. href() rules that out: it always returns a same-page fragment, and
+// hostile ids from repository data stay encoded inside it.
+test("href() only ever produces a same-page fragment, even for hostile values", () => {
+  for (const hostile of ["javascript:alert(1)", " javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "//evil.example", "#x\"><script>"]) {
+    const link = href(hostile, { id: hostile, initiative: hostile });
+    expect(link.startsWith("#view=")).toBe(true);
+    expect(link).not.toContain(":");
+    expect(new URL(link, "http://127.0.0.1:4380/").origin).toBe("http://127.0.0.1:4380");
+    expect(paramsOf(link).get("id")).toBe(hostile);
+  }
+});
