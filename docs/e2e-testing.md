@@ -13,7 +13,7 @@ A full run takes about 7 to 10 minutes.
 
 ## What it needs
 
-Git, Node, Bun 1.3.14 or later, Google Chrome, and the `aidlc` command. Without Google Chrome, set `E2E_BROWSER_CHANNEL=chromium` to use Playwright's bundled Chromium (`bunx playwright install chromium`). No model credentials, no AWS, no network beyond what `aidlc` does on its own.
+Git, Node, Bun 1.3.14 or later, Google Chrome, and the `aidlc` command. Without Google Chrome, set `E2E_BROWSER_CHANNEL=chromium` to use Playwright's bundled Chromium. After `bun install`, download it with `./node_modules/.bin/playwright install chromium`, which runs the Playwright version pinned in `package.json` (`@playwright/test` 1.58.2) rather than resolving a new release. No model credentials, no AWS, no network beyond what `aidlc` does on its own.
 
 ## What it does
 
