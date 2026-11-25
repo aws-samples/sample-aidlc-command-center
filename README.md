@@ -70,7 +70,10 @@ See the [Engineering guide](engineering/docs/guide.md) and [Portfolio guide](por
 
 ## Security
 
-Both views bind to `127.0.0.1` by default; Engineering is restricted to localhost. Portfolio's server CLI supports network access with `--host 0.0.0.0`, which requires `--auth-file` and an HTTPS `--public-origin`. See the [deployment guide](docs/deployment.md).
+Both views bind to `127.0.0.1` by default; Engineering is restricted to localhost.
+
+> [!WARNING]
+> Read this before you run Portfolio with `--host 0.0.0.0`. That makes it reachable from every network your machine is on, and it serves workflow records from every connected repository to anyone who holds a valid token. Portfolio refuses to start that way unless you pass `--auth-file` and an HTTPS `--public-origin`, but it does not terminate TLS itself, and it has no single sign-on: access is controlled only by the tokens in your `users.json`. Prefer keeping it on `127.0.0.1` behind a TLS reverse proxy on the same host. Follow the [deployment guide](docs/deployment.md) and read the [threat model](THREAT_MODEL.md) first.
 
 The local-workspace quickstart requires no repository-provider credentials. Command Center does not request or store AWS or model credentials. Keep the complete Engineering access URL private.
 
