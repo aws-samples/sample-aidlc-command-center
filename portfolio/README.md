@@ -41,6 +41,23 @@ in `.data/` at the repository root. See [provider setup](docs/provider-connectio
 and the [launch options](../docs/linked-views.md).
 
 To host Portfolio for a team, follow the [deployment guide](../docs/deployment.md#2-team-hosted-portfolio).
+People sign in with per-user access tokens (`--auth-file`), your organization's
+identity provider through OpenID Connect (`--sso-config`, see
+[single sign-on](docs/single-sign-on.md)), or both.
+
+### Configuration
+
+| What | Where | Default |
+| --- | --- | --- |
+| Data directory: database, Git caches, provider connections, encryption key | `--data <directory>` | `.data/` in the working directory (the repository root for `bun run start:portfolio`) |
+| Listen address and port | `--host`, `--port` | `127.0.0.1:4380` |
+| Access tokens for a shared dashboard | `--auth-file <users.json>` ([format](../docs/deployment.md#22-create-the-access-file)) | none: local mode, no sign-in |
+| Single sign-on providers and group mappings | `--sso-config <sso.json>` ([format](docs/single-sign-on.md#2-write-the-configuration), [example](docs/sso.example.json)) | none |
+| Public HTTPS origin behind your proxy | `--public-origin <https-origin>` | none; required with a non-loopback `--host` |
+| Repository connections and provider OAuth apps | **Connect your organization** in the browser ([setup](docs/provider-connections.md)) | none |
+| Background Git sync | `--no-watch` to turn off | on, every 60 seconds per repository |
+
+Run `bun src/cli.ts --help` for every command and flag.
 
 ## Layout
 
@@ -55,7 +72,7 @@ scripts/   demo seeders, schema writer, benchmark, browser verification scripts
 schema/    aidlc-evidence/v1 JSON Schema
 vendor/    upstream AI-DLC audit-field parser (MIT-0) and notice
 qa/        recorded verification results
-docs/      tour (with images/), architecture, data guides, operations and API reference
+docs/      tour (with images/), architecture, data guides, single sign-on, operations and API reference
 ```
 
 Portfolio reuses Engineering's memory parsers (`engineering/server/parse/`) to
@@ -88,6 +105,7 @@ Test fixtures are synthetic. Never commit real project data.
 | [Delivery progress](docs/delivery-progress.md) · [Attention evidence](docs/attention.md) | Phase scope, units, reviews, blockers, and their evidence files |
 | [Token usage](docs/token-usage.md) · [Learnings](docs/learnings.md) | Recorded counters and saved rules, practices, and agent notes |
 | [Workspaces and native spaces](docs/spaces.md) · [Navigation](docs/navigation-preview.md) | Workspaces, initiatives, and moving between them |
+| [Single sign-on](docs/single-sign-on.md) | OpenID Connect sign-in, group-to-role mappings, and IdP setup |
 | [Architecture](docs/architecture.md) · [Operations and API](docs/technical-reference.md) | Components, storage, CLI, endpoints, and verification |
 | [Source compatibility](docs/compatibility.md) · [Acceptance checks](docs/acceptance.md) | Tested scope and remaining integration work |
 | [Portable audit reporting](docs/audit-reference.md) · [Contract](docs/contract.md) · [Examples](docs/examples.md) · [Committed-audit design](docs/repository-progress.md) | Earlier design and retained import/export capabilities |

@@ -72,6 +72,7 @@ The boxes inside **One Bun process** are modules, not separately deployed servic
 | --- | --- | --- |
 | Web interface | Shared portfolio filters, two delivery views, intent drill-down, learnings, files, and tokens. | [App.tsx](../ui/src/App.tsx), [PortfolioViews.tsx](../ui/src/views/PortfolioViews.tsx) |
 | HTTP and authorization | Serve the built interface, authenticate requests, enforce project access and CSRF, expose APIs. | [server.ts](../src/server.ts), [repository-api.ts](../src/repository-api.ts) |
+| Single sign-on | OpenID Connect sign-in with PKCE, ID token verification, and group-to-role mapping. | [sso-api.ts](../src/sso-api.ts), [oidc.ts](../src/oidc.ts), [sso-config.ts](../src/sso-config.ts), [sessions.ts](../src/sessions.ts) |
 | Provider connections | Enumerate accessible repositories, validate selections, save organization connections. | [provider-api.ts](../src/provider-api.ts), [provider-adapters.ts](../src/provider-adapters.ts) |
 | Repository service | Configure tracked branches, schedule syncs, retain snapshots, publish repository updates. | [repositories.ts](../src/repositories.ts) |
 | Git reader | Resolve the branch, fetch immutable objects, read blobs without checking out or executing source. | [git-reader.ts](../src/git-reader.ts) |
@@ -166,7 +167,7 @@ The original portable audit export/import system remains separate. Its local cap
 
 **Local use:** the default server listens on `127.0.0.1:4380` and relies on access to the local machine. Git credentials belong to the dashboard host, not the leader's browser.
 
-**Shared use:** run one dashboard instance behind a TLS reverse proxy, with an administrator-controlled authentication file and configured HTTPS public origin. Roles are `admin`, `reviewer`, and `viewer`; project memberships scope repositories, views, evidence, token totals, and exports. Follow the [deployment configuration](audit-reference.md#access-and-deployment).
+**Shared use:** run one dashboard instance behind a TLS reverse proxy, with an administrator-controlled authentication file, [single sign-on](single-sign-on.md), or both, and a configured HTTPS public origin. Roles are `admin`, `reviewer`, and `viewer`; project memberships scope repositories, views, evidence, token totals, and exports. Follow the [deployment configuration](audit-reference.md#access-and-deployment).
 
 Only dashboard administrators can manage provider credentials and enumerate organizations. Admins and reviewers can manage Initiatives within their repository access. A shared Initiative is visible only to users who can read every member repository. Version checks prevent concurrent edits from silently overwriting one another.
 

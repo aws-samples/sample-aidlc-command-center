@@ -198,7 +198,7 @@ bun portfolio/src/cli.ts serve \
 
 Place shared deployments behind the customer's TLS reverse proxy. The default listener stays on loopback. To bind another interface, explicitly pass `--host` together with authentication and a public origin. Browser sessions use HttpOnly, SameSite cookies; API clients can use `Authorization: Bearer <token>`. Authorization is re-read on every request, so removal, token rotation, or project revocation takes immediate effect.
 
-The token-file adapter is implemented and tested. Customer SSO/OIDC integration, operational ownership, and production hosting are not configured by this local delivery.
+The token-file adapter and OpenID Connect [single sign-on](single-sign-on.md) are implemented and tested. Operational ownership and production hosting are not configured by this local delivery.
 
 ## Operations and recovery
 
