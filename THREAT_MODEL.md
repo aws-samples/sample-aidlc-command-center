@@ -36,7 +36,7 @@ Runtime dependencies are `react`, `react-dom`, and `jose`. Everything else in
 Both views bind to `127.0.0.1` by default. Engineering only ever listens on
 localhost. Portfolio listens on another interface only when you pass `--host`
 yourself, and it refuses to start on a non-loopback address unless you also
-pass `--auth-file` and an `https://` `--public-origin`.
+pass `--auth-file` or `--sso-config`, and an `https://` `--public-origin`.
 
 It reads only the workspace paths you configure. One person runs it for
 themselves, or a team runs a shared Portfolio with per-user access tokens.
@@ -71,15 +71,28 @@ token takes effect immediately. A user signing in through the browser gets an
 state-changing requests need a CSRF token. Project membership is checked on
 every request, and these rules are covered by `portfolio/tests/server.test.ts`.
 
-Portfolio does not offer single sign-on (OIDC or SAML) in this release, and it
-does not terminate TLS. Anyone who holds a token has that user's access until
+Portfolio can also sign people in with an OpenID Connect identity provider
+(`--sso-config`; see [single sign-on](portfolio/docs/single-sign-on.md)). It
+uses the authorization code flow with PKCE and a nonce. The `state` is single
+use, expires after 10 minutes, and is bound to the browser that started the
+sign-in by an `HttpOnly` cookie, so a sign-in link cannot be completed in
+another person's browser. ID tokens are verified against the IdP's published
+keys, issuer, audience, nonce, and issue time. Group-to-role mappings are
+re-read on every request, so removing a mapping ends access immediately; group
+changes made in the IdP apply at the next sign-in. A user in no mapped group is
+refused. The client secret file must not be readable by other OS users.
+Signing out does not end the IdP session. These rules are covered by
+`portfolio/tests/sso-server.test.ts` and `portfolio/tests/oidc.test.ts`.
+Portfolio does not support SAML directly.
+
+Portfolio does not terminate TLS. Anyone who holds a token has that user's access until
 you remove it, so hand tokens out over a private channel. Put a TLS reverse
 proxy in front of a shared Portfolio, as described in
 [the deployment guide](docs/deployment.md), so tokens and cookies never cross
 the network in clear text. Requests whose `Host` header is neither loopback nor
 the public origin are rejected.
 
-Without `--auth-file`, Portfolio runs in local mode with no sign-in, which is
+Without `--auth-file` or `--sso-config`, Portfolio runs in local mode with no sign-in, which is
 why it refuses to bind to a non-loopback address in that mode.
 
 ### HTTP surface abuse
@@ -100,7 +113,7 @@ is small; most of the tree is build and test tooling that never ships.
 Keep the default `127.0.0.1` binding unless you have a reason to change it. If
 you share Portfolio with a team, keep it on loopback behind a TLS reverse proxy
 on the same host rather than binding to `0.0.0.0`, and give every person their
-own token. Point it only at workspaces and repositories you own, and restrict
+own token or use single sign-on. Point it only at workspaces and repositories you own, and restrict
 who can read the data directory. Treat local mode as readable by anyone who can
 reach the port.
 

@@ -1,0 +1,20 @@
+{
+  "sessionHours": 8,
+  "providers": [
+    {
+      "id": "company",
+      "label": "Sign in with Example Corp",
+      "issuer": "https://login.example.com/oauth2/default",
+      "clientId": "<client-id>",
+      "clientSecretFile": "/etc/aidlc-portfolio/sso-client-secret",
+      "scopes": ["openid", "profile", "email"],
+      "claims": { "subject": "sub", "name": "name", "email": "email", "groups": "groups" },
+      "required": { "anyOf": ["aidlc-portfolio-users"] },
+      "mappings": [
+        { "anyOf": ["aidlc-portfolio-admins"], "role": "admin", "projects": ["*"] },
+        { "anyOf": ["payments-reviewers"], "role": "reviewer", "projects": ["payments-platform"] },
+        { "anyOf": ["aidlc-portfolio-users"], "role": "viewer", "projects": ["payments-platform", "identity-service"] }
+      ]
+    }
+  ]
+}

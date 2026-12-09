@@ -14,12 +14,17 @@ import { GitHubOrganizations, githubApi } from "./github.ts";
 import { OAUTH_CALLBACK_PATH, ProviderConnections, providerApi, providerOAuthCallback } from "./provider-api.ts";
 import type { AuthTransport } from "./provider-auth.ts";
 import type { ProviderAdapters } from "./provider-adapters.ts";
+import { Sessions } from "./sessions.ts";
+import type { OidcFetch } from "./oidc.ts";
+import { SSO_BINDING_COOKIE, SSO_CALLBACK_PATH, SSO_START_PATH, SsoSignIn } from "./sso-api.ts";
 
 interface User extends Principal { id: string; tokenSha256: string }
-export interface ServerOptions { data: string; port?: number; host?: string; authFile?: string; publicOrigin?: string; background?: boolean; legacyCapture?: boolean; providerAdapters?: ProviderAdapters; providerAuthTransport?: AuthTransport; engineeringUrl?: string; uiDir?: string }
+export interface ServerOptions { data: string; port?: number; host?: string; authFile?: string; publicOrigin?: string; ssoConfig?: string; ssoFetch?: OidcFetch; background?: boolean; legacyCapture?: boolean; providerAdapters?: ProviderAdapters; providerAuthTransport?: AuthTransport; engineeringUrl?: string; uiDir?: string }
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers }
 });
+const LOOPBACK = ["127.0.0.1", "localhost", "::1"];
+const cookieValue = (req: Request, name: string) => new RegExp(`(?:^|;\\s*)${name}=([^;]+)`).exec(req.headers.get("Cookie") ?? "")?.[1];
 function parseFilters(url: URL): Filters {
   const p = url.searchParams, f: Filters = {};
   for (const k of ["project", "q", "status", "stage", "quality"] as const) if (p.get(k)) f[k] = p.get(k)!.slice(0, 180);
@@ -32,16 +37,21 @@ function parseFilters(url: URL): Filters {
   return f;
 }
 export function startServer(options: ServerOptions) {
-  const data = resolve(options.data), store = new Store(data), host = options.host ?? "127.0.0.1", port = options.port ?? 4380;
-  const uiDir = resolve(options.uiDir ?? join(import.meta.dir, "..", "ui", "dist"));
-  if (!["127.0.0.1", "localhost", "::1"].includes(host) && !options.authFile) fail("auth_required", "Shared binding requires --auth-file and a configured public origin.");
-  if (!["127.0.0.1", "localhost", "::1"].includes(host) && !options.publicOrigin) fail("origin_required", "Shared binding requires --public-origin.");
+  const host = options.host ?? "127.0.0.1", port = options.port ?? 4380;
+  // Shared mode: every API request needs an access token, an SSO session, or both kinds of sign-in.
+  const shared = !!(options.authFile || options.ssoConfig);
+  if (!LOOPBACK.includes(host) && !shared) fail("auth_required", "Shared binding requires --auth-file or --sso-config, and a configured public origin.");
+  if (!LOOPBACK.includes(host) && !options.publicOrigin) fail("origin_required", "Shared binding requires --public-origin.");
   if (options.publicOrigin && new URL(options.publicOrigin).protocol !== "https:") fail("https_required", "The shared public origin must use HTTPS.");
+  // Validated before storage opens, so a bad file fails fast without leaking handles.
+  const sso = options.ssoConfig ? new SsoSignIn(options.ssoConfig, options.ssoFetch) : null;
+  const data = resolve(options.data), store = new Store(data);
+  const uiDir = resolve(options.uiDir ?? join(import.meta.dir, "..", "ui", "dist"));
   // A local companion's per-run URL must never be exposed by a shared deployment.
   const links: { engineering?: string } = {};
   if (options.engineeringUrl) {
     const target = new URL(options.engineeringUrl);
-    if (options.authFile || options.publicOrigin || !["127.0.0.1", "localhost", "::1"].includes(host) ||
+    if (shared || options.publicOrigin || !LOOPBACK.includes(host) ||
       target.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(target.hostname) || target.username || target.password) {
       store.close();
       fail("invalid_engineering_link", "Engineering companion links require a local dashboard and a loopback HTTP address.");
@@ -49,8 +59,18 @@ export function startServer(options: ServerOptions) {
     links.engineering = target.href;
   }
   const csrf = randomBytes(32).toString("hex");
-  const sessions = new Map<string, { id: string; tokenSha256: string; expires: number }>();
+  const sessions = new Sessions();
   const loginAttempts = new Map<string, { at: number; count: number }>();
+  const secure = options.publicOrigin?.startsWith("https:") ? "; Secure" : "";
+  // Ten sign-in attempts (token or SSO) per address per minute.
+  const throttle = (req: Request, server: { requestIP(r: Request): { address: string } | null }) => {
+    const ip = server.requestIP(req)?.address ?? "unknown", at = Date.now();
+    if (loginAttempts.size > 10_000) for (const [key, entry] of loginAttempts) if (at - entry.at > 60_000) loginAttempts.delete(key);
+    const history = loginAttempts.get(ip);
+    const count = !history || at - history.at > 60_000 ? { at, count: 0 } : history;
+    if (++count.count > 10) fail("rate_limited", "Too many sign-in attempts. Try again in a minute.", 429);
+    loginAttempts.set(ip, count);
+  };
   const milestones = new Map<string, string>();
   const securityHeaders: Record<string, string> = {
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
@@ -71,12 +91,12 @@ export function startServer(options: ServerOptions) {
     return users().find(u => timingSafeEqual(Buffer.from(u.tokenSha256, "hex"), Buffer.from(digest, "hex")));
   };
   const authenticate = (req: Request): Principal | null => {
-    if (!options.authFile) return LOCAL_ADMIN;
+    if (!shared) return LOCAL_ADMIN;
     const auth = req.headers.get("Authorization");
     if (auth?.startsWith("Bearer ")) return tokenUser(auth.slice(7)) ?? null;
-    const id = /(?:^|;\s*)aidlc_session=([^;]+)/.exec(req.headers.get("Cookie") ?? "")?.[1];
-    const session = id ? sessions.get(id) : null;
-    if (!session || session.expires < Date.now()) return null;
+    const session = sessions.get(cookieValue(req, "aidlc_session"));
+    if (!session) return null;
+    if (session.kind === "sso") return sso?.principal(session) ?? null;
     return users().find(u => u.id === session.id && u.tokenSha256 === session.tokenSha256) ?? null;
   };
   const requireAdmin = (p: Principal) => { if (p.role !== "admin") fail("forbidden", "Administrator access is required.", 403); };
@@ -125,29 +145,51 @@ export function startServer(options: ServerOptions) {
         // Providers return to the exact redirect URI registered on the OAuth application.
         const redirectUri = (options.publicOrigin ? new URL(options.publicOrigin).origin : "http://" + req.headers.get("Host")) + OAUTH_CALLBACK_PATH;
         if (url.pathname === OAUTH_CALLBACK_PATH && req.method === "GET") return (await providerOAuthCallback(url, providers, repositories, securityHeaders))!;
+        if (sso && req.method === "GET" && (url.pathname === SSO_START_PATH || url.pathname === SSO_CALLBACK_PATH)) {
+          const ssoRedirect = redirectUri.slice(0, -OAUTH_CALLBACK_PATH.length) + SSO_CALLBACK_PATH;
+          // Both routes are browser navigations, so failures return to the sign-in card instead of showing JSON.
+          const headers = new Headers({ ...securityHeaders, "Cache-Control": "no-store" });
+          try {
+            if (url.pathname === SSO_START_PATH) {
+              throttle(req, server);
+              const { location, binding } = await sso.start(url.searchParams.get("provider"), ssoRedirect);
+              // Lax, not Strict: the IdP's redirect back is a cross-site navigation, and the callback must see this cookie.
+              headers.append("Set-Cookie", `${SSO_BINDING_COOKIE}=${binding}; HttpOnly; SameSite=Lax; Path=/api/sso; Max-Age=600${secure}`);
+              headers.set("Location", location);
+              return new Response(null, { status: 303, headers });
+            }
+            // The IdP redirects the browser here: no session or CSRF token yet, so the
+            // single-use state and the binding cookie set by /start authorize the request.
+            headers.append("Set-Cookie", `${SSO_BINDING_COOKIE}=; HttpOnly; SameSite=Lax; Path=/api/sso; Max-Age=0${secure}`);
+            const record = await sso.complete(url, cookieValue(req, SSO_BINDING_COOKIE), ssoRedirect);
+            headers.append("Set-Cookie", `aidlc_session=${sessions.create(record)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${sso.sessionSeconds()}${secure}`);
+            headers.set("Location", "/");
+          } catch (error) {
+            const message = error instanceof AppError ? error.message : "Sign-in could not be completed. Try again.";
+            if (!(error instanceof AppError)) console.error("SSO sign-in failed:", error instanceof Error ? error.name : "Unknown error");
+            headers.set("Location", "/#" + new URLSearchParams({ ssoError: message }));
+          }
+          return new Response(null, { status: 303, headers });
+        }
         const principal = authenticate(req);
         if (url.pathname === "/api/session" && req.method === "GET") return json({
           authenticated: !!principal, principal: principal ? { name: principal.name, role: principal.role, projects: principal.projects } : null,
-          mode: options.authFile ? "shared" : "local", csrf, version: "0.3.0",
+          mode: shared ? "shared" : "local", csrf, version: "0.3.0",
+          ...(sso ? { sso: sso.list(), tokens: !!options.authFile } : {}),
           ...(principal && links.engineering ? { links } : {})
         }, 200, securityHeaders);
         if (req.method !== "GET" && req.method !== "HEAD" && !req.headers.get("Authorization")?.startsWith("Bearer ") && req.headers.get("X-CSRF-Token") !== csrf) fail("csrf", "Refresh the dashboard and retry.", 403);
         if (url.pathname === "/api/session" && req.method === "POST") {
-          const ip = server.requestIP(req)?.address ?? "unknown", history = loginAttempts.get(ip);
-          const count = !history || Date.now() - history.at > 60_000 ? { at: Date.now(), count: 0 } : history;
-          if (++count.count > 10) fail("rate_limited", "Too many sign-in attempts. Try again in a minute.", 429);
-          loginAttempts.set(ip, count);
+          throttle(req, server);
           const body = await req.json() as any;
           const user = typeof body.token === "string" && body.token.length < 1024 ? tokenUser(body.token) : undefined;
           if (!user) fail("unauthorized", "Invalid access token.", 401);
-          const id = randomBytes(32).toString("hex");
-          sessions.set(id, { id: user.id, tokenSha256: user.tokenSha256, expires: Date.now() + 8 * 60 * 60 * 1000 });
-          return json({ ok: true }, 200, { "Set-Cookie": `aidlc_session=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${options.publicOrigin?.startsWith("https:") ? "; Secure" : ""}` });
+          const id = sessions.create({ kind: "token", id: user!.id, tokenSha256: user!.tokenSha256, expires: Date.now() + 8 * 60 * 60 * 1000 });
+          return json({ ok: true }, 200, { "Set-Cookie": `aidlc_session=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${secure}` });
         }
         if (!principal) fail("unauthorized", "Sign in to view this dashboard.", 401);
         if (url.pathname === "/api/session" && req.method === "DELETE") {
-          const id = /(?:^|;\s*)aidlc_session=([^;]+)/.exec(req.headers.get("Cookie") ?? "")?.[1];
-          if (id) sessions.delete(id);
+          sessions.delete(cookieValue(req, "aidlc_session"));
           return json({ ok: true }, 200, { "Set-Cookie": "aidlc_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" });
         }
         const filters = parseFilters(url);

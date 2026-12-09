@@ -50,9 +50,20 @@ Limits: 50 configured repositories, three concurrent synchronizations, 1,000 aud
 - `.data/provider-secrets.key`: local encryption key, restricted to the dashboard OS user. Include it with encrypted connection records in a secure backup.
 - `.data/dashboard.sqlite`: the original portable audit reporting store, retained separately.
 
-Existing project-scoped authentication and administrator-only repository management apply to the new endpoints. Shared binding still requires an authentication file and configured HTTPS public origin; see [the original deployment reference](audit-reference.md). The local preview should not be exposed as an unauthenticated shared service.
+Existing project-scoped authentication and administrator-only repository management apply to the new endpoints. Shared binding requires an access-token file (`--auth-file`), a [single sign-on](single-sign-on.md) file (`--sso-config`), or both, plus a configured HTTPS public origin; see the [deployment guide](../../docs/deployment.md#2-team-hosted-portfolio). The local preview should not be exposed as an unauthenticated shared service.
 
 Admins and reviewers can create, edit, and remove initiatives within their repository access. Viewers can read them. A shared initiative is visible only when the user can read **every** member repository; hidden memberships do not leak through names, counts, CSV, filters, or intent links. Edits and removal require the current version to prevent overwriting another user's changes.
+
+Sign-in endpoints. The two `/api/sso/*` routes exist only with `--sso-config`. `/api/session` also returns the configured `sso` providers (id and label) and whether `tokens` are accepted.
+
+```text
+GET    /api/session                 current principal, mode, CSRF token
+POST   /api/session                 exchange an access token for a session cookie
+DELETE /api/session                 sign out
+GET    /api/sso/start?provider=:id  redirect to the identity provider
+GET    /api/sso/callback            identity provider redirect target
+GET    /api/provider-oauth/callback repository-provider OAuth redirect target
+```
 
 ```text
 GET  /api/leadership
@@ -85,6 +96,10 @@ GET  /api/provider-connections
 POST /api/provider-connections
 GET  /api/provider-connections/:id/repositories
 POST /api/provider-connections/:id/connect
+GET  /api/provider-apps
+POST /api/provider-apps
+DELETE /api/provider-apps/:id
+POST /api/provider-oauth/start
 ```
 
 `/api/progress` and `/api/progress/export.csv` are aliases for the committed-audit portfolio. The legacy `/api/github/*` CLI endpoints remain available for compatibility. The earlier commit-inference prototype has been removed from the active reader and UI. Existing cached prototype data is not deleted.

@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Portfolio: OpenID Connect single sign-on for a team-hosted dashboard (`--sso-config`). Authorization code flow with PKCE, a nonce, and a browser-bound single-use state; group-to-role and project mappings; works alongside `--auth-file` access tokens. See [single sign-on](portfolio/docs/single-sign-on.md).
+- Portfolio README: configuration summary of flags and files.
+
 ## [0.3.0]
 
 Initial public release.

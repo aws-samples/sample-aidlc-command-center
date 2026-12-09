@@ -25,7 +25,7 @@ This document records the original portable reporting work. The current leadersh
 Remaining release validation includes:
 
 - Five-user status/evidence-finding pilot and measured clean-install onboarding time.
-- Customer authentication/SSO integration and production deployment.
+- Validation of [single sign-on](single-sign-on.md) against each customer's identity provider, and production deployment.
 - Explicit support certification for additional source versions, harnesses, operating systems, and browsers.
 - Customer field-policy review, operational ownership, backup/retention decisions, and representative workload testing.
 - Native planning adapters beyond the documented `aidlc-plan/v1` mapping, and optional authorized resolvers for external artifact/source-operation links.

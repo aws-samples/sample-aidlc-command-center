@@ -6,7 +6,8 @@
 // reaches outside its own tree to mutate the DOM.
 
 export type Principal = { name: string; role: string; projects: string[] };
-export type Session = { authenticated: boolean; csrf?: string; mode?: string; principal: Principal; links?: { engineering?: string } };
+export type Session = { authenticated: boolean; csrf?: string; mode?: string; principal: Principal; links?: { engineering?: string };
+  /** Configured identity providers, present only with --sso-config. */ sso?: { id: string; label: string }[]; tokens?: boolean };
 export type Publication = { sha?: string; id?: string; at?: string };
 
 export class ApiError extends Error {

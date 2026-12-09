@@ -39,6 +39,7 @@ Shared docs live in `docs/`; each view's docs live in `engineering/docs/` and `p
 | [Learnings](../portfolio/docs/learnings.md) | Saved rules, practices, agent notes, source evidence, and heatmaps. |
 | [Export learnings](learnings-export.md) | Download Markdown or JSON across intents from either view. |
 | [Architecture](../portfolio/docs/architecture.md) | Components, synchronization, data model, storage, and access. |
+| [Single sign-on](../portfolio/docs/single-sign-on.md) | OpenID Connect sign-in for a team-hosted Portfolio: IdP registration, group-to-role mappings, and limits. |
 | [Operations and API](../portfolio/docs/technical-reference.md) | Commands, endpoints, limits, and verification. |
 | [Source compatibility](../portfolio/docs/compatibility.md) · [Acceptance checks](../portfolio/docs/acceptance.md) | Tested scope and remaining integration work. |
 
