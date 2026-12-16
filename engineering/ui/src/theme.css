@@ -4,12 +4,12 @@
 :root, [data-theme="light"] {
   --bg:#f5f6f8; --surf:#ffffff; --surf2:#f0f2f5; --surf3:#e8ebf0; --line:#e0e3e9; --fg:#1b2130; --dim:#5d6676; --faint:#98a0ad;
   --run:#1f6fb8; --runbg:#e7f0fa; --wait:#9a5a00; --waitbg:#fcf1df; --ok:#1d7a4a; --okbg:#e4f3ea; --bad:#b53030; --badbg:#fbe8e8;
-  --pur:#6a4bc4; --bar:#4d7fb3; --bar2:#a9c0da; --shadow:0 1px 2px rgba(20,30,50,.06);
+  --pur:#6a4bc4; --purbg:#f1edfb; --bar:#4d7fb3; --bar2:#a9c0da; --shadow:0 1px 2px rgba(20,30,50,.06);
 }
 [data-theme="dark"] {
   --bg:#0e1014; --surf:#161920; --surf2:#1b1f27; --surf3:#232833; --line:#262b35; --fg:#d9dce2; --dim:#8b919d; --faint:#5a606b;
   --run:#62b4f0; --runbg:#18283a; --wait:#e2a63c; --waitbg:#2e2513; --ok:#5fc58b; --okbg:#152f22; --bad:#e46d6d; --badbg:#321919;
-  --pur:#a891f0; --bar:#5e99d4; --bar2:#30495f; --shadow:none;
+  --pur:#a891f0; --purbg:#221c36; --bar:#5e99d4; --bar2:#30495f; --shadow:none;
 }
 *{box-sizing:border-box}
 html{font-size:13px}
@@ -22,6 +22,12 @@ button{font:inherit;color:inherit}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:10px;background:var(--surf2);border:1px solid var(--line);font-size:.8rem;white-space:nowrap}
 .chip.on{background:var(--runbg);border-color:var(--run);color:var(--run)}
 .chip.clk{cursor:pointer}
+/* Intent settings from aidlc-state.md: monospace, dashed and value-emphasised so they read as configuration. */
+.chip.cfg{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.74rem;border-style:dashed;border-radius:6px;background:var(--purbg);border-color:var(--pur)}
+.chip.cfg .faint{color:var(--pur)}
+.chip.cfg > span:last-child{font-weight:600}
+.chip.cfg .mono{font-size:inherit}
+.chip.cfg.on{border-style:solid;color:var(--pur)}
 .lbl{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
 .panel{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:12px;box-shadow:var(--shadow)}
 .demo{background:var(--pur);color:#fff;font-size:.8rem;padding:4px 14px;display:flex;gap:14px;align-items:center}

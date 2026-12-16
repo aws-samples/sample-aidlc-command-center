@@ -11,7 +11,7 @@ import { contain } from "../paths";
 import { cachedHealth, healthCounts, type HealthOpts } from "../health";
 const PHASES: PhaseKey[] = ["initialization", "ideation", "inception", "construction", "operation"];
 export function summarize(m: IntentModel): IntentSummary {
-  const { events: _e, stages, hiddenCounts: _h, ...rest } = m;
+  const { events: _e, stages, hiddenCounts: _h, settings: _s, ...rest } = m;
   return { ...rest, phases: PHASES.map((key) => { const s = stages.filter((x) => x.phase === key); return { key, done: s.filter((x) => x.state === "done").length, planned: s.filter((x) => x.planned).length, skipped: s.filter((x) => !x.planned).length }; }) };
 }
 async function rules(root: string, space: string) {

@@ -2,13 +2,22 @@
 // SPDX-License-Identifier: MIT-0
 import type { IntentModel } from "../../../server/types";
 import { fmtTime, fmtTokens, tilde } from "../format";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { agentTime, fmtDur } from "./derive";
+import { settingCommands } from "./settingCommands";
 
 /** Intent header: name, title, chips, the five KPIs and any data notes (⚠). */
 export function Kpis({ model: m, wsLabel }: { model: IntentModel; wsLabel: string }) {
   const at = agentTime(m);
   const modes = m.events.filter((e) => e.kind === "AUTONOMY_MODE_SET" && e.raw?.fields?.Mode);
   const recordPath = `${m.workspace}/aidlc/spaces/${m.space}/intents/${m.dir}`;
+  /** A setting chip: clicking one with `/aidlc` commands shows them in a tooltip that can be copied from. */
+  const lever = (name: string, label: string, value: string | null, title: string, mono = false) => {
+    const body = <><span className="faint">{label}</span> <span className={mono ? "mono" : undefined}>{value || "—"}</span></>;
+    const commands = settingCommands(name, value);
+    if (!commands) return <span className="chip cfg" key={name} title={title}>{body}</span>;
+    return <Lever key={`${m.key}:${name}`} name={name} title={title} commands={commands} intent={m.name}>{body}</Lever>;
+  };
   const notes = [...m.notes, ...(m.unparsed ? [`${m.unparsed} audit block${m.unparsed === 1 ? "" : "s"} could not be parsed (no timestamp) and are not shown`] : [])];
   return (
     <>
@@ -18,8 +27,8 @@ export function Kpis({ model: m, wsLabel }: { model: IntentModel; wsLabel: strin
           {m.title ? <div className="dim">{m.title}</div> : <div className="faint" title="aidlc-state.md has no Project line">No project title recorded</div>}
           <div className="row" style={{ marginTop: 6, flexWrap: "wrap" }}>
             <span className="chip" title={m.workspace}>workspace {wsLabel}</span>
-            <span className="chip">scope {m.scope ?? "—"}</span>
-            <span className="chip">depth {m.depth ?? "—"}</span>
+            {lever("Scope", "scope", m.scope, "Scope")}
+            {lever("Depth", "depth", m.depth, "Depth")}
             <span className="chip" title={m.started ?? "start not recorded"}>started {m.started ? fmtTime(m.started) : "—"}</span>
             {m.status !== "in-flight" && <span className="chip">{m.status}</span>}
             {modes.length > 0 && (
@@ -28,6 +37,11 @@ export function Kpis({ model: m, wsLabel }: { model: IntentModel; wsLabel: strin
               </span>
             )}
           </div>
+          {m.settings.length > 0 && (
+            <div className="row" style={{ marginTop: 6, flexWrap: "wrap" }} aria-label="Settings and levers from aidlc-state.md">
+              {m.settings.map((x) => lever(x.name, x.name.toLowerCase(), x.value, `${x.name}: ${x.value || "not set"}${x.source ? ` (from ${x.source})` : ""}\nRecorded in aidlc-state.md`, x.name === "Construction Verification Command"))}
+            </div>
+          )}
         </div>
         <div className="mono faint" style={{ fontSize: ".8rem", maxWidth: 360, textAlign: "right", overflowWrap: "anywhere" }} title={recordPath}>{tilde(recordPath)}</div>
       </div>
@@ -59,4 +73,38 @@ export function Kpis({ model: m, wsLabel }: { model: IntentModel; wsLabel: strin
       </div>
     </>
   );
+}
+
+/**
+ * A setting chip that opens a tooltip on click listing the `/aidlc` commands that change it, each with a Copy button.
+ * Clicking the chip again, clicking outside, or pressing Escape closes it.
+ */
+function Lever({ name, title, commands, intent, children }: { name: string; title: string; commands: string[]; intent: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", away); return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+  return (
+    <span ref={ref} style={{ position: "relative", display: "inline-flex" }} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
+      <button type="button" className={`chip cfg clk${open ? " on" : ""}`} title={open ? undefined : `${title}\nClick for the /aidlc command that changes it`} aria-describedby={open ? id : undefined} aria-expanded={open} onClick={() => setOpen((o) => !o)}>{children}</button>
+      {open && (
+        <div id={id} role="tooltip" style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, zIndex: 50, minWidth: 280, padding: "8px 10px", background: "var(--surf)", border: "1px solid var(--line)", borderRadius: 8, boxShadow: "var(--shadow)", whiteSpace: "nowrap", fontSize: ".82rem" }}>
+          <div className="dim" style={{ marginBottom: 4 }}>{title.split("\n")[0]}</div>
+          {commands.map((c) => <div className="row" key={c} style={{ gap: 8 }}><code className="mono">{c}</code><CopyCmd text={c} /></div>)}
+          <div className="faint" style={{ marginTop: 4 }}>Type it in your AI tool's chat with {intent} as the active intent.</div>
+        </div>
+      )}
+    </span>
+  );
+}
+/** Copies the command and says so in place; a refusal is reported, never swallowed. */
+function CopyCmd({ text }: { text: string }) {
+  const [state, setState] = useState<"" | "copied" | "failed">("");
+  useEffect(() => { if (!state) return; const t = setTimeout(() => setState(""), 1600); return () => clearTimeout(t); }, [state]);
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setState("copied"); } catch { setState("failed"); } };
+  return <button type="button" className="linkbtn" onClick={() => void copy()}>{state === "copied" ? "copied ✓" : state === "failed" ? "copy refused" : "Copy"}</button>;
 }

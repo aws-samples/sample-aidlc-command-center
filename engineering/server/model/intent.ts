@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT-0
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
-import type { AuditEvent, CatalogStage, IntentModel, Liveness, PhaseKey, StageView, StoryEvent, Tokens, Recorded } from "../types";
+import type { AuditEvent, CatalogStage, IntentModel, IntentSetting, Liveness, PhaseKey, StageView, StoryEvent, Tokens, Recorded } from "../types";
 import { readAuditDir } from "../parse/audit";
 import { parseState } from "../parse/state";
 import type { IntentRef } from "../parse/registry";
@@ -12,6 +12,18 @@ import { buildUnits, CONSTRUCTION } from "./units";
 import { deriveNeeds } from "./needs";
 import { contain } from "../paths";
 import { HIDDEN_EVENTS, storyEvents, tokenCount, tokenEvents } from "./story";
+
+/** aidlc-state.md fields shown as the intent's settings and levers (scope and depth have their own chips). */
+export const SETTING_FIELDS = [
+  "Project Type", "Test Strategy", "Review Override", "Guard Policy", "Plan Approval", "Summary Confirmation",
+  "Sensors", "Learnings", "Collaborators", "Construction Checkpoints", "Construction Autonomy Mode", "Construction Verification Command",
+] as const;
+export function settingsOf(fields: Record<string, string>): IntentSetting[] {
+  return SETTING_FIELDS.filter((name) => name in fields).map((name) => {
+    const raw = fields[name]!; const m = raw.match(/^(.*?)\s*\(from ([^)]*)\)$/);
+    return { name, value: m ? m[1]! : raw, source: m ? m[2]! : null };
+  });
+}
 
 export function recordDirOf(root: string, ref: IntentRef) { return join(root, "aidlc/spaces", ref.space, "intents", ref.dir); }
 
@@ -135,6 +147,6 @@ export async function buildIntent(root: string, ref: IntentRef, catalog: Catalog
     status: ref.status, completed: workflowCompleted, stages, plannedCount: planned.length, doneCount, skippedCount: stages.length - planned.length,
     current: { ...current, phase: curPhase }, units: unitInfo.units, unitsPlanned: (await plannedUnits(rec, base)) ?? unitInfo.planned, unitsDone: unitInfo.done,
     needs, liveness, lastEventTs: last, tokens, reviews: { ready: reviews.filter((e) => e.fields.Verdict === "READY").length, notReady: reviews.filter((e) => e.fields.Verdict === "NOT-READY").length },
-    events: story, notes, unparsed, hiddenCounts,
+    events: story, notes, unparsed, hiddenCounts, settings: settingsOf(state.fields),
   };
 }
