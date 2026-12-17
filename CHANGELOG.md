@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Portfolio: OpenID Connect single sign-on for a team-hosted dashboard (`--sso-config`). Authorization code flow with PKCE, a nonce, and a browser-bound single-use state; group-to-role and project mappings; works alongside `--auth-file` access tokens. See [single sign-on](portfolio/docs/single-sign-on.md).
 - Portfolio README: configuration summary of flags and files.
+- Engineering: each intent's header shows the settings recorded in its `aidlc-state.md` (test strategy, review override, guard policy, plan approval, summary confirmation, sensors, learnings, collaborators, project type, and the Construction checkpoint, autonomy and verification fields). Clicking a setting that has an `/aidlc` flag opens a tooltip with the command that changes it and a Copy button.
 
 ## [0.3.0]
 

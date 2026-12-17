@@ -8,7 +8,7 @@ import { lensCtx, tokensLens } from "../server/lenses";
 import { buildHome } from "../server/model/home";
 import { listIntents } from "../server/parse/registry";
 import { loadCatalog } from "../server/parse/stage-graph";
-import { AUDIT_HEADER, block, DEFAULT_AUDIT, makeWorkspace } from "./fixtures/make";
+import { AUDIT_HEADER, block, DEFAULT_AUDIT, makeWorkspace, STATE_MD } from "./fixtures/make";
 
 const NOW = new Date("2026-08-13T23:21:00Z");
 async function model(opts = {}) {
@@ -216,4 +216,15 @@ test("a stage skipped and then rerun is not treated as skipped", async () => {
   const { m } = await model({ state, audit, directive: { version: 1, stage: "nfr-requirements" } });
   expect(m.completed).toBe(false);
   expect(m.stages.find((s) => s.slug === "nfr-requirements")!.state).toBe("running");
+});
+test("settings: levers from aidlc-state.md, with the (from …) source split out", async () => {
+  const state = STATE_MD.replace("- **Depth**: Standard", "- **Depth**: Standard\n- **Test Strategy**: Minimal\n- **Review Override**: \n- **Guard Policy**: off (from scope poc)\n- **Construction Verification Command**: make -C app check");
+  const { m } = await model({ state });
+  expect(m.settings).toEqual([
+    { name: "Test Strategy", value: "Minimal", source: null },
+    { name: "Review Override", value: "", source: null },
+    { name: "Guard Policy", value: "off", source: "scope poc" },
+    { name: "Construction Verification Command", value: "make -C app check", source: null },
+  ]);
+  expect((await model()).m.settings).toEqual([]);
 });

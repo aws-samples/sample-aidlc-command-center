@@ -33,16 +33,20 @@ export interface IntentModel {
   needs: NeedItem[]; liveness: Liveness; lastEventTs: Iso | null;
   tokens: Recorded<Tokens>; reviews: { ready: number; notReady: number };
   events: StoryEvent[]; notes: string[]; unparsed: number;
+  /** Workflow settings and levers recorded in aidlc-state.md, in display order; only fields present in the file. */
+  settings: IntentSetting[];
   /** Per stage (fields.Stage ?? fields["Stage slug"] ?? "_"): counts of the events folded out of `events`. */
   hiddenCounts: Record<string, HiddenCounts>;
 }
+/** One aidlc-state.md setting: `value` without any trailing "(from …)", which goes to `source`. */
+export interface IntentSetting { name: string; value: string; source: string | null }
 export interface HiddenCounts {
   /** SENSOR_PASSED without a `Note` only: a pass that carries a Note did not run and is counted in `sensorNotRun`. */
   sensorPassed: number; sensorFired: number; humanTurns: number;
   /** SENSOR_PASSED entries with a `Note` (tool-unavailable, script-error, …); present only when there is at least one. */
   sensorNotRun?: number;
 }
-export interface IntentSummary extends Omit<IntentModel, "events" | "stages" | "hiddenCounts"> {
+export interface IntentSummary extends Omit<IntentModel, "events" | "stages" | "hiddenCounts" | "settings"> {
   phases: { key: PhaseKey; done: number; planned: number; skipped: number }[];
 }
 export interface WorkspaceSummary {
